@@ -88,7 +88,7 @@
   .sidebar .foot .ico{width:14px;height:14px}
 
   /* ===== Main ===== */
-  .main{padding:24px 34px 70px;max-width:1220px;width:100%}
+  .main{padding:24px 34px 70px;max-width:1220px;width:100%;min-width:0} /* min-width:0 lets wide tables scroll inside their own box instead of stretching the page */
 
   /* ===== Today command grid ===== */
   .dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
@@ -212,6 +212,14 @@
 
   .grid{display:grid;gap:18px}
   .cards-3{grid-template-columns:repeat(3,1fr)}
+  .cards-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:960px){.cards-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .role-pill{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .role-pill.performed{background:var(--green-soft);color:var(--green)}
+  .role-pill.assisted{background:var(--accent-soft);color:var(--accent)}
+  .role-pill.observed{background:var(--soft-bg);color:var(--muted)}
+  .omfs-proc{font-weight:700}
+  .omfs-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
   .cards-2{grid-template-columns:1.05fr .95fr}
   @media(max-width:960px){.cards-3,.cards-2{grid-template-columns:1fr}}
 
@@ -1097,6 +1105,7 @@
     <button class="nav-item" data-nav="uni"><svg class="ico"><use href="#i-tooth"/></svg>Uni</button>
     <button class="nav-item sub" data-nav="plogs"><svg class="ico"><use href="#i-users"/></svg>Patient log</button>
     <button class="nav-item sub" data-nav="notes"><svg class="ico"><use href="#i-doc"/></svg>Notes</button>
+    <button class="nav-item sub" data-nav="omfs"><svg class="ico"><use href="#i-folder"/></svg>OMFS logbook</button>
     <button class="nav-item" data-nav="hobbies"><svg class="ico"><use href="#i-spark"/></svg>Hobbies</button>
     <button class="nav-item sub" data-nav="bjj"><svg class="ico"><use href="#i-belt"/></svg>BJJ</button>
     <button class="nav-item sub" data-nav="bible"><svg class="ico"><use href="#i-book"/></svg>Bible</button>
@@ -1273,6 +1282,27 @@
         <h3><span class="hic c-teal"><svg class="ico"><use href="#i-users"/></svg></span> Log <span class="count" id="plog-count" style="margin-left:6px"></span>
           <input class="pt-input" id="plog-search" placeholder="Search item code, procedure, learning…" style="margin-left:auto;max-width:260px;font-weight:600" oninput="renderPatientLogs()"></h3>
         <div class="table-wrap"><div id="plog-table"></div></div>
+      </div>
+    </section>
+
+    <!-- UNI · OMFS LOGBOOK -->
+    <section class="section" id="sec-omfs">
+      <div class="page-head">
+        <div class="ph-left"><div class="ph-ico c-purple"><svg class="ico"><use href="#i-folder"/></svg></div>
+          <div><h2>OMFS logbook</h2><div class="sub" id="omfs-sub">Cases from your oral and maxillofacial surgery placements.</div></div></div>
+        <button class="btn" onclick="openOmfsModal()"><svg class="ico"><use href="#i-plus"/></svg> Log case</button>
+      </div>
+      <div class="bible-bar">
+        <div class="seg" id="omfs-sites"></div>
+        <input class="pt-input" id="omfs-search" placeholder="Search procedure, notes, supervisor…" oninput="renderOmfs()">
+      </div>
+      <div class="grid cards-4" id="omfs-stats" style="margin-bottom:18px"></div>
+      <div class="card accent-top">
+        <h3><span class="hic c-purple"><svg class="ico"><use href="#i-folder"/></svg></span> Cases <span class="count" id="omfs-count" style="margin-left:6px"></span>
+          <span class="filters" id="omfs-roles" style="margin:0 0 0 auto"></span></h3>
+        <div id="omfs-cats" style="margin:-4px 0 14px"></div>
+        <div class="table-wrap"><div id="omfs-table"></div></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:12px">Keep entries de-identified: no patient names, record numbers or dates of birth.</div>
       </div>
     </section>
 
@@ -1789,7 +1819,7 @@
 const KEY='dashboard_v1';
 const blank={tasks:[],events:[],uni:[],hours:{done:0,target:0},students:[],admin:[],
   week:{start:'',days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}},delayed:[],finances:[],
-  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},chessNotes:'',chessPages:[],chessDocs:{}};
+  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],chessNotes:'',chessPages:[],chessDocs:{}};
 let S=load();
 migrateCube();
 let editId=null;
@@ -2702,6 +2732,80 @@ function renderDiet(){
   const nb=document.getElementById('diet-notes');
   if(document.activeElement!==nb)nb.innerHTML=richHTML(S.dietNotes||'');
   if(!document.getElementById('diet-notes-bar').children.length)richBar('diet-notes-bar','diet-notes');
+}
+
+/* ============ OMFS LOGBOOK (one logbook per placement hospital) ============ */
+const OMFS_SITES=[['pow','Prince of Wales'],['jh','John Hunter']];
+const OMFS_SETTINGS=['Theatre','Clinic','Ward','Emergency'];
+const OMFS_CATS=['Dentoalveolar','Trauma','Infection','Pathology','Orthognathic','TMJ','Implants','Other'];
+const OMFS_ROLES=['Performed','Assisted','Observed'];
+let omfsSite=localStorage.getItem(KEY+'_omfsSite')==='jh'?'jh':'pow',omfsRole='all',omfsCat='';
+function omfs(){if(!Array.isArray(S.omfsLogs))S.omfsLogs=[];return S.omfsLogs;}
+function setOmfsSite(k){omfsSite=k;omfsCat='';omfsRole='all';localStorage.setItem(KEY+'_omfsSite',k);const se=document.getElementById('omfs-search');if(se)se.value='';renderOmfs();}
+function openOmfsModal(id){
+  editId=id||null;
+  const o=id?omfs().find(x=>x.id===id):{site:omfsSite,date:todayStr(),setting:'Theatre',procedure:'',category:'Dentoalveolar',role:'Observed',supervisor:'',did:'',learnt:''};
+  if(!o)return;
+  showModal(`<h3>${id?'Edit':'Log'} case</h3>
+    <div class="field two">
+      <div><label>Hospital</label><select id="m-site">${OMFS_SITES.map(([k,n])=>`<option value="${k}" ${k===o.site?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div><label>Date</label><input type="date" id="m-date" value="${o.date||''}"></div>
+    </div>
+    <div class="field"><label>Procedure / case</label><input id="m-proc" value="${esc(o.procedure)}" placeholder="e.g. Surgical removal of 38 and 48"></div>
+    <div class="field two">
+      <div><label>My role</label><select id="m-role">${opt(OMFS_ROLES,o.role)}</select></div>
+      <div><label>Setting</label><select id="m-setting">${opt(OMFS_SETTINGS,o.setting)}</select></div>
+    </div>
+    <div class="field two">
+      <div><label>Type</label><select id="m-cat">${opt(OMFS_CATS,o.category)}</select></div>
+      <div><label>Supervisor (optional)</label><input id="m-sup" value="${esc(o.supervisor)}" placeholder="e.g. Dr Nguyen"></div>
+    </div>
+    <div class="field"><label>What happened</label>${richField('m-did',o.did,'Indication, steps, instruments, anything notable…')}</div>
+    <div class="field"><label>What I learnt</label>${richField('m-learnt',o.learnt,'Tips from the surgeon, what I\'d do differently, questions to look up…')}</div>
+    <div class="fi-note" style="margin-bottom:6px">Keep it de-identified: no patient names, record numbers or dates of birth.</div>
+    ${actions(id,'deleteOmfs')}`,()=>{
+      const procedure=val('m-proc').trim(),did=richVal('m-did'),learnt=richVal('m-learnt');
+      if(!procedure&&!hasContent(did)&&!hasContent(learnt))return document.getElementById('m-proc').focus();
+      const n={id:id||uid(),site:val('m-site'),date:val('m-date'),setting:val('m-setting'),procedure,category:val('m-cat'),role:val('m-role'),supervisor:val('m-sup').trim(),did,learnt};
+      if(id)S.omfsLogs=omfs().map(x=>x.id===id?n:x);else omfs().push(n);
+      omfsSite=n.site;localStorage.setItem(KEY+'_omfsSite',omfsSite); // show the logbook it went into
+      save();closeModal();
+    });
+  setTimeout(()=>{const f=document.getElementById('m-proc');if(f&&!id)f.focus();},80);
+}
+function deleteOmfs(id){if(!confirm('Delete this case from the logbook?'))return;S.omfsLogs=omfs().filter(x=>x.id!==id);save();closeModal();}
+function renderOmfs(){
+  const tb=document.getElementById('omfs-table');if(!tb)return;
+  document.getElementById('omfs-sites').innerHTML=OMFS_SITES.map(([k,n])=>
+    `<button class="seg-b ${k===omfsSite?'active':''}" onclick="setOmfsSite('${k}')">${n}<span class="n">${omfs().filter(x=>x.site===k).length||''}</span></button>`).join('');
+  const siteName=OMFS_SITES.find(x=>x[0]===omfsSite)[1];
+  const all=omfs().filter(x=>x.site===omfsSite).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const role=r=>all.filter(x=>x.role===r).length;
+  document.getElementById('omfs-sub').textContent=`${siteName} · ${all.length} case${all.length===1?'':'s'} here, ${omfs().length} across both hospitals`;
+  document.getElementById('omfs-stats').innerHTML=
+    statCard(all.length,'Cases','accent','i-folder')+statCard(role('Performed'),'Performed','green','i-check')+
+    statCard(role('Assisted'),'Assisted','purple','i-users')+statCard(role('Observed'),'Observed','amber','i-today');
+  document.getElementById('omfs-count').textContent=all.length?`(${all.length})`:'';
+  document.getElementById('omfs-roles').innerHTML=['all',...OMFS_ROLES].map(r=>
+    `<button class="chip ${omfsRole===r?'active':''}" onclick="omfsRole='${r}';renderOmfs()">${r==='all'?'All':r}</button>`).join('');
+  const cats=OMFS_CATS.map(c=>[c,all.filter(x=>x.category===c).length]).filter(x=>x[1]);
+  document.getElementById('omfs-cats').innerHTML=cats.length?`<div class="tally">${cats.map(([c,n])=>
+    `<button class="tally-chip ${omfsCat===c?'on':''}" onclick="omfsCat=omfsCat==='${c}'?'':'${c}';renderOmfs()" title="Show only ${c}">${c}<span class="n">${n}</span></button>`).join('')}</div>`:'';
+  const q=(document.getElementById('omfs-search').value||'').trim().toLowerCase();
+  const ls=all.filter(x=>(omfsRole==='all'||x.role===omfsRole)&&(!omfsCat||x.category===omfsCat)
+    &&(!q||[x.procedure,x.supervisor,x.setting,x.category,x.role,plainText(x.did),plainText(x.learnt)].join(' ').toLowerCase().includes(q)));
+  if(!all.length){tb.innerHTML=empty('i-folder',`No cases logged at ${siteName} yet. Click “Log case” after a session, while the details are fresh.`);return;}
+  if(!ls.length){tb.innerHTML=empty('i-folder','No cases match these filters.');return;}
+  tb.innerHTML=`<table class="ptable" style="min-width:760px"><thead><tr>
+    <th style="width:104px">Date</th><th style="width:24%">Procedure</th><th style="width:96px">Role</th><th>What happened</th><th>What I learnt</th><th></th>
+    </tr></thead><tbody>${ls.map(x=>`<tr onclick="openOmfsModal('${x.id}')" style="cursor:pointer">
+      <td class="pdate">${fmtShort(x.date)}</td>
+      <td><div class="omfs-proc">${esc(x.procedure)||'—'}</div><div class="omfs-meta">${[x.setting,x.category,x.supervisor].filter(Boolean).map(esc).join(' · ')}</div></td>
+      <td><span class="role-pill ${String(x.role||'').toLowerCase()}">${esc(x.role||'')}</span></td>
+      <td class="learnt rt">${richHTML(x.did)||'—'}</td>
+      <td class="learnt rt">${richHTML(x.learnt)||'—'}</td>
+      <td class="pact"><button class="x" onclick="event.stopPropagation();deleteOmfs('${x.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td>
+    </tr>`).join('')}</tbody></table>`;
 }
 
 /* ============ UNI NOTES (nested pages) ============ */
@@ -3933,7 +4037,7 @@ function renderToday(){
 }
 
 /* ============ SHARED RENDER ============ */
-function renderAll(){renderWeek();renderOverdue();renderTasks();renderUni();renderPatientLogs();renderBjjLogs();renderBjjPoints();renderEscapes();renderBjjHub();renderBibleNotes();renderBookPage();renderTopicPage();renderSubPage();renderBjjPage();renderNotes();renderMail();renderChess();renderChessHub();renderChessPage();renderGym();renderGymHub();renderDiet();renderHobbies();renderRecurring();renderForecast();renderBuyList();renderToday();
+function renderAll(){renderWeek();renderOverdue();renderTasks();renderUni();renderPatientLogs();renderBjjLogs();renderBjjPoints();renderEscapes();renderBjjHub();renderBibleNotes();renderBookPage();renderTopicPage();renderSubPage();renderBjjPage();renderOmfs();renderNotes();renderMail();renderChess();renderChessHub();renderChessPage();renderGym();renderGymHub();renderDiet();renderHobbies();renderRecurring();renderForecast();renderBuyList();renderToday();
   if(document.getElementById('sec-calendar').classList.contains('active'))renderCal();
   const sv=localStorage.getItem(KEY+'_saved');
   document.getElementById('last-saved').textContent=sv?'Last saved: '+new Date(sv).toLocaleString():'';
