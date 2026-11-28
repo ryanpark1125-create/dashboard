@@ -4721,33 +4721,77 @@ function loadGis(){
     sc.onload=()=>res();sc.onerror=()=>{gisP=null;rej(new Error('Couldn\'t load Google sign-in. Check your connection or content blocker.'));};document.head.appendChild(sc);});
   return gisP;
 }
+async function gauthCall(body){
+  const r=await fetch(SUPA_URL+'/functions/v1/gmail-auth',{method:'POST',
+    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(Object.assign({code:syncCode},body))});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error==='code'?'Your sync code wasn\'t recognised by the server.':(j.error||('Sign-in service error '+r.status))),{status:r.status,reconnect:j.error==='reconnect'});
+  return j;
+}
+const gStore=(tok,secs)=>localStorage.setItem(GTOK_KEY,JSON.stringify({token:tok,exp:Date.now()+(+secs||3600)*1000}));
+/* long-lived mode: the server holds the authorisation, so any device on this sync code can get a fresh pass silently */
+const mailLong=()=>!!mailCfg().longLived&&syncOn();
+let gEnsureP=null;
+/* a usable Gmail pass, renewing through the server when the old one has run out; null means you need to connect */
+function gEnsure(){
+  const t=gTok();if(t)return Promise.resolve(t);
+  if(!mailLong())return Promise.resolve(null);
+  if(!gEnsureP)gEnsureP=(async()=>{
+    try{const j=await gauthCall({action:'token'});gStore(j.access_token,j.expires_in);return gTok();}
+    catch(e){
+      if(e.reconnect){mailCfg().longLived=false;save();mailUI.err='Google ended the dashboard\'s Gmail access (this happens weekly while the Google app is in testing, or if you removed it). Connect again.';}
+      else mailUI.err=e.message||String(e);
+      return null;}
+    finally{gEnsureP=null;}
+  })();
+  return gEnsureP;
+}
+const gisError=e=>new Error(e&&e.type==='popup_closed'?'Sign-in window was closed.':e&&e.type==='popup_failed_to_open'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Google sign-in failed.');
 /* opens Google's own sign-in window; must be started by a click */
 async function mailConnect(){
   const cfg=mailCfg();if(!cfg.clientId){mailUI.showSetup=true;renderMail();return;}
   mailUI.err='';
   try{
     await loadGis();
-    await new Promise((res,rej)=>{
-      const tc=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope:GMAIL_SCOPE,hint:cfg.email||undefined,
-        callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));
-          if(!String(r.scope||'').includes('gmail.readonly'))return rej(new Error('Gmail access wasn\'t granted. Tick the Gmail box on Google\'s screen and try again.'));
-          localStorage.setItem(GTOK_KEY,JSON.stringify({token:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000}));res();},
-        error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in window was closed.':e&&e.type==='popup_failed_to_open'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Google sign-in failed.'))});
-      tc.requestAccessToken({prompt:''});
-    });
+    let ready=false;
+    if(syncOn()){try{ready=!!(await gauthCall({action:'status'})).ready;}catch(_){}}
+    if(ready){
+      // stay signed in: Google gives a one-time code, the server swaps it for long-term read-only access
+      const authCode=await new Promise((res,rej)=>{
+        const cc=google.accounts.oauth2.initCodeClient({client_id:cfg.clientId,scope:GMAIL_SCOPE,ux_mode:'popup',login_hint:cfg.email||undefined,
+          callback:r=>r.error?rej(new Error(r.error_description||r.error)):res(r.code),error_callback:e=>rej(gisError(e))});
+        cc.requestCode();});
+      const j=await gauthCall({action:'exchange',authCode,clientId:cfg.clientId,origin:location.origin});
+      gStore(j.access_token,j.expires_in);cfg.longLived=true;save();
+    }else{
+      await new Promise((res,rej)=>{
+        const tc=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope:GMAIL_SCOPE,hint:cfg.email||undefined,
+          callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));
+            if(!String(r.scope||'').includes('gmail.readonly'))return rej(new Error('Gmail access wasn\'t granted. Tick the Gmail box on Google\'s screen and try again.'));
+            gStore(r.access_token,r.expires_in);res();},
+          error_callback:e=>rej(gisError(e))});
+        tc.requestAccessToken({prompt:''});
+      });
+    }
     await mailRefresh(true);
   }catch(e){mailUI.err=e.message||String(e);renderMail();}
 }
-function mailDisconnect(){
-  if(!confirm('Disconnect Gmail on this device? The emails cached here are cleared. Nothing changes in Gmail.'))return;
-  const t=gTok();try{if(t&&window.google)google.accounts.oauth2.revoke(t.token,()=>{});}catch(_){}
+async function mailDisconnect(){
+  const long=mailLong();
+  if(!confirm(long?'Disconnect Gmail? This removes the dashboard\'s Gmail access on every device and clears the emails cached here. Nothing changes in Gmail.'
+                  :'Disconnect Gmail on this device? The emails cached here are cleared. Nothing changes in Gmail.'))return;
+  const t=gTok();
+  if(long){try{await gauthCall({action:'disconnect'});}catch(_){}mailCfg().longLived=false;}
+  else{try{if(t&&window.google)google.accounts.oauth2.revoke(t.token,()=>{});}catch(_){}}
   localStorage.removeItem(GTOK_KEY);mail={msgs:[],triage:{},drafts:{},at:''};localStorage.removeItem(MAIL_KEY);
-  mailUI={busy:'',err:'',ai:'',open:{},instr:{},drafting:{},showSetup:false};renderMail();
+  mailUI={busy:'',err:'',ai:'',open:{},instr:{},drafting:{},showSetup:false};
+  if(long)save();else renderMail();
 }
-async function gmailApi(path){
-  const t=gTok();if(!t)throw new Error('signin');
+async function gmailApi(path,retried){
+  const t=await gEnsure();if(!t)throw new Error('signin');
   const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:'Bearer '+t.token}});
-  if(r.status===401){localStorage.removeItem(GTOK_KEY);throw new Error('signin');}
+  if(r.status===401){localStorage.removeItem(GTOK_KEY);if(!retried&&mailLong())return gmailApi(path,true);throw new Error('signin');}
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||('Gmail error '+r.status));}
   return r.json();
 }
@@ -4764,8 +4808,9 @@ const mailHdr=(m,n)=>{const h=((m.payload&&m.payload.headers)||[]).find(x=>x.nam
 const mailName=f=>{const m=/^\s*"?([^"<]*?)"?\s*<[^>]+>\s*$/.exec(f||'');return (m&&m[1].trim())||(f||'').replace(/[<>]/g,'').trim()||'(unknown sender)';};
 async function pool(items,n,fn){const out=[];let i=0;await Promise.all([...Array(Math.min(n,items.length))].map(async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k]);}}));return out;}
 async function mailRefresh(force){
-  if(mailUI.busy||!gTok())return;
+  if(mailUI.busy)return;
   if(!force&&mail.at&&Date.now()-new Date(mail.at).getTime()<5*60*1000)return;
+  if(!(await gEnsure())){renderMail();return;}
   mailUI.busy='Checking Gmail…';mailUI.err='';renderMail();
   try{
     const cfg=mailCfg();
@@ -4810,7 +4855,7 @@ function mailBody(payload){
 const MAIL_BODY_MAX=24000;
 async function mailDraft(id){
   const m=mail.msgs.find(x=>x.id===id);if(!m||mailUI.drafting[id])return;
-  if(!gTok()){mailUI.err='';renderMail(true);return;}
+  if(!(await gEnsure())){renderMail(true);return;}
   mailUI.drafting[id]=true;mailUI.open[id]=true;delete mailUI.open['e:'+id];renderMail(true);
   try{
     const full=await gmailApi('messages/'+id+'?format=full');
@@ -4837,11 +4882,11 @@ function mailSaveSetup(){
   if(id&&!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(id)){alert('That doesn\'t look like a Google client ID. It ends in .apps.googleusercontent.com');return;}
   cfg.clientId=id;cfg.profile=(document.getElementById('mail-profile').value||'').trim().slice(0,2000);mailUI.showSetup=!id;save();
 }
-function mailOpen(){renderMail(true);if(gTok())mailRefresh();}
+function mailOpen(){renderMail(true);if(gTok()||mailLong())mailRefresh();}
 function renderMail(force){
   if(typeof mailUI==='undefined'||!mailUI)return; // called before this block has loaded
   const list=document.getElementById('mail-list');if(!list)return;
-  const cfg=mailCfg(),tok=gTok();
+  const cfg=mailCfg(),tok=gTok()||mailLong(); // long-lived mode renews itself, so it counts as connected
   // badge: unread emails rated high
   const hot=mail.msgs.filter(m=>m.unread&&!mailIgnored(m.id)&&mail.triage[m.id]&&mail.triage[m.id].level==='high').length;
   const bd=document.getElementById('badge-mail');if(bd){bd.textContent=hot;bd.classList.toggle('hidden',!hot);}
@@ -4850,11 +4895,11 @@ function renderMail(force){
   if(!force&&ae&&ae.closest&&ae.closest('#sec-mail')&&/^(TEXTAREA|INPUT)$/.test(ae.tagName))return; // don't redraw under the cursor
   document.getElementById('mail-sub').textContent=cfg.email?cfg.email+(mail.at?' · checked '+new Date(mail.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''):'What needs your attention, with replies drafted on request.';
   document.getElementById('mail-actions').innerHTML=!cfg.clientId?'':
-    (tok?`<button class="btn ghost" onclick="mailRefresh(true)" ${mailUI.busy?'disabled':''}>${mailUI.busy?esc(mailUI.busy):'Refresh'}</button>`:`<button class="btn" onclick="mailConnect()">${mail.msgs.length?'Reconnect Gmail':'Connect Gmail'}</button>`)+
+    (tok?`<button class="btn ghost" onclick="mailRefresh(true)" ${mailUI.busy?'disabled':''}>${mailUI.busy?esc(mailUI.busy):'Refresh'}</button>`:`<button class="btn" onclick="mailConnect()">${mail.msgs.length||cfg.email?'Reconnect Gmail':'Connect Gmail'}</button>`)+
     `<button class="btn ghost" onclick="mailUI.showSetup=!mailUI.showSetup;renderMail(true)">Settings</button>`;
   const banners=[];
   if(mailUI.err)banners.push(`<div class="mail-banner err">${esc(mailUI.err)}</div>`);
-  if(cfg.clientId&&!tok&&mail.msgs.length)banners.push(`<div class="mail-banner warn">Gmail sign-in has expired (Google limits it to about an hour). Showing what was loaded last time.</div>`);
+  if(cfg.clientId&&!tok&&mail.msgs.length)banners.push(`<div class="mail-banner warn">Gmail sign-in has expired. Showing what was loaded last time. Click Reconnect Gmail to continue.</div>`);
   if(mailUI.ai)banners.push(`<div class="mail-banner warn">${esc(mailUI.ai)} Emails are sorted by Gmail's own "important" marker until this is fixed.</div>`);
   document.getElementById('mail-banner').innerHTML=banners.join('');
   // setup card
@@ -4872,6 +4917,9 @@ function renderMail(force){
         <li><b>Clients → Create client</b>: type <b>Web application</b>. Under <b>Authorised JavaScript origins</b> add <code>${esc(origin)}</code>.</li>
         <li>Copy the <b>Client ID</b> and paste it below. (It is not a secret. Never paste a client <i>secret</i> here; it isn't needed.)</li>
       </ol>`}
+      ${cfg.clientId?`<div class="mail-banner ${cfg.longLived?'':'warn'}" style="margin-bottom:4px">${cfg.longLived
+        ?'<b>Staying signed in.</b>&nbsp;The server renews Gmail access for you on every device using your sync code.'
+        :'<b>Signing in lasts about an hour.</b>&nbsp;To stay signed in: in Google Cloud open your client under <b>Clients</b>, add or copy a <b>client secret</b>, save it in Supabase under <b>Edge Functions → Secrets</b> as <code>GOOGLE_CLIENT_SECRET</code>, then click <b>Reconnect Gmail</b> here.'}</div>`:''}
       <label>Google client ID</label>
       <input id="mail-cid" value="${esc(cfg.clientId)}" placeholder="1234567890-abc123.apps.googleusercontent.com" autocomplete="off">
       <label>About you (helps rate importance and match your tone)</label>
@@ -4879,12 +4927,12 @@ function renderMail(force){
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="btn" onclick="mailSaveSetup()">Save</button>
         ${cfg.clientId?`<button class="btn ghost" onclick="mailUI.showSetup=false;renderMail(true)">Close</button>`:''}
-        ${tok||mail.msgs.length?`<button class="btn ghost" style="color:var(--red);margin-left:auto" onclick="mailDisconnect()">Disconnect Gmail on this device</button>`:''}
+        ${tok||mail.msgs.length?`<button class="btn ghost" style="color:var(--red);margin-left:auto" onclick="mailDisconnect()">${cfg.longLived?'Disconnect Gmail':'Disconnect Gmail on this device'}</button>`:''}
       </div>
     </div>`;
   }else setup.innerHTML='';
   if(!cfg.clientId){list.innerHTML='';return;}
-  if(!mail.msgs.length){list.innerHTML=`<div class="card">${empty('i-mail',tok?(mailUI.busy?esc(mailUI.busy):'No recent emails in your inbox.'):'Click Connect Gmail to sign in with Google. You\'ll be asked to allow read-only access.')}</div>`;return;}
+  if(!mail.msgs.length){list.innerHTML=`<div class="card">${empty('i-mail',tok?(mailUI.busy?esc(mailUI.busy):mail.at?'No recent emails in your inbox.':'Loading your inbox…'):'Click Connect Gmail to sign in with Google. You\'ll be asked to allow read-only access.')}</div>`;return;}
   const item=m=>{const t=mailLevel(m),open=!!mailUI.open[m.id],dr=mail.drafts[m.id],busy=!!mailUI.drafting[m.id],err=mailUI.open['e:'+m.id];
     return `<div class="mail-it ${t.level} ${m.unread?'unread':''}">
       <div class="mail-top"><span class="mail-from">${esc(mailName(m.from))}</span><span class="mail-age">${mailAge(m.ts)}</span></div>
