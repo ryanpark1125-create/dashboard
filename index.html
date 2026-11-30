@@ -1791,6 +1791,11 @@
             <span class="count" id="push-status" style="margin-left:auto"></span></h3>
           <div id="push-body"></div>
         </div>
+        <div class="card accent-top" id="qa-card">
+          <h3><span class="hic c-blue"><svg class="ico"><use href="#i-plus"/></svg></span> Add to-dos from your phone
+            <span class="count" id="qa-status" style="margin-left:auto"></span></h3>
+          <div id="qa-body"></div>
+        </div>
         <div class="card accent-top" id="gcal-card">
           <h3><span class="hic c-teal"><svg class="ico"><use href="#i-calendar"/></svg></span> Google Calendar
             <span class="count" id="gcal-status" style="margin-left:auto"></span></h3>
@@ -4671,6 +4676,7 @@ function copySyncCode(){
 function renderSync(){
   if(typeof renderGcal==='function')renderGcal();
   if(typeof renderPush==='function')renderPush();
+  if(typeof renderQuickAdd==='function')renderQuickAdd();
   const body=document.getElementById('sync-body');if(!body)return;
   const st=document.getElementById('sync-status');
   if(syncOn()){
@@ -4698,6 +4704,59 @@ function renderSync(){
       </div>`;
   }
 }
+/* ============ QUICK ADD (to-dos sent from outside the app, e.g. an iPhone Shortcut) ============
+   They wait in a server inbox; whichever device opens the dashboard next moves them into Tasks. */
+const QA_URL=SUPA_URL+'/functions/v1/quick-add';
+var inboxBusy=false,inboxLast='';
+async function inboxCall(body){
+  const r=await fetch(QA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:syncCode},body))});
+  if(!r.ok)throw new Error('quick-add '+r.status);
+  return r.json();
+}
+async function inboxCollect(){
+  if(!syncOn()||inboxBusy)return;inboxBusy=true;
+  try{
+    const items=(await inboxCall({action:'collect'})).items||[];
+    if(items.length){
+      await pullNow(); // start from the latest synced copy before adding to it
+      const have=new Set(S.tasks.map(t=>t.inboxId).filter(Boolean));let added=0;
+      items.forEach(i=>{if(have.has(i.id))return;
+        S.tasks.push({id:uid(),title:String(i.title||'').slice(0,300),cat:['uni','cube','personal'].includes(i.cat)?i.cat:'personal',due:/^\d{4}-\d{2}-\d{2}$/.test(i.due||'')?i.due:'',repeat:'none',done:false,inboxId:i.id});added++;});
+      if(added){inboxLast=`${added} to-do${added>1?'s':''} added from your phone just now`;save();}
+      await inboxCall({action:'ack',ids:items.map(i=>i.id)});
+    }
+  }catch(_){/* offline or server busy: they stay in the inbox for next time */}
+  inboxBusy=false;
+}
+async function qaCopy(btn){
+  try{await navigator.clipboard.writeText(QA_URL);}catch(_){const i=document.getElementById('qa-url');if(i){i.select();document.execCommand('copy');}}
+  if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1400);}
+}
+function renderQuickAdd(){
+  const body=document.getElementById('qa-body');if(!body)return;
+  const st=document.getElementById('qa-status');
+  const intro=`<p style="color:var(--muted);font-size:13px;margin-bottom:12px">Add a to-do without opening the dashboard: from a Home Screen widget, the Action Button, or by asking Siri. It uses Apple's Shortcuts app.</p>`;
+  if(!syncOn()){st.textContent='';body.innerHTML=intro+`<p style="font-size:13px;color:var(--ink-soft)">Turn on Cloud sync first. To-dos added this way arrive through your sync code.</p>`;return;}
+  st.textContent=inboxLast?'Working':'';
+  body.innerHTML=intro+(inboxLast?`<div class="mail-banner" style="margin-bottom:12px">${esc(inboxLast)}.</div>`:'')+`
+    <details ${inboxLast?'':'open'}><summary style="cursor:pointer;font-size:13px;font-weight:700;margin-bottom:8px">Set up the Shortcut (about 5 minutes, once)</summary>
+      <div class="mail-setup"><ol>
+        <li>On your iPhone, open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Add to-do</b>.</li>
+        <li>Add the action <b>Ask for Input</b>. Set the type to <b>Text</b> and the prompt to <b>To-do</b>.</li>
+        <li>Add the action <b>Get Contents of URL</b> and paste the address below into it.</li>
+        <li>Tap the arrow on that action to show more. Set <b>Method</b> to <b>POST</b> and <b>Request Body</b> to <b>JSON</b>.</li>
+        <li>Add a field named <code>code</code> (Text) and paste your sync code from the Cloud sync card as its value.</li>
+        <li>Add a field named <code>title</code> (Text). For its value, pick the variable <b>Ask for Input</b>.</li>
+        <li>Add the action <b>Show Notification</b>. It will show the reply, e.g. "Added: Buy scrubs".</li>
+        <li>Run it once to test. Then add it where you want it: long-press the Home Screen → <b>+</b> → <b>Shortcuts</b> widget, or <b>Settings → Action Button → Shortcut</b>. For Siri, say "Add to-do".</li>
+      </ol>
+      <label>Address to paste in step 3</label>
+      <div style="display:flex;gap:8px"><input id="qa-url" readonly value="${esc(QA_URL)}" style="flex:1;font-family:var(--mono);font-size:12px" onclick="this.select()"><button class="btn ghost" onclick="qaCopy(this)">Copy</button></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55">Optional extra fields: <code>due</code> set to <code>today</code>, <code>tomorrow</code> or a date like <code>2026-12-05</code>, and <code>cat</code> set to <code>uni</code>, <code>cube</code> or <code>personal</code>. Your sync code sits inside the Shortcut, so don't share the Shortcut with anyone.</div>
+      </div>
+    </details>`;
+}
+
 /* ============ MORNING NOTIFICATION (Web Push: tasks, today's schedule, weather) ============
    Each device opts in separately. The server sends one notification a day at the chosen local time. */
 const PUSH_KEY=KEY+'_push';
@@ -5184,7 +5243,8 @@ window.addEventListener('focus',()=>gcalRefresh());
 // live updates: poll for remote changes + refresh when the tab regains focus
 setInterval(()=>{if(syncOn()&&!document.hidden)pullNow();},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncOn())pullNow();});
-window.addEventListener('focus',()=>{if(syncOn())pullNow();});
+window.addEventListener('focus',()=>{if(syncOn())pullNow();inboxCollect();});
+setInterval(()=>{if(!document.hidden)inboxCollect();},30000); // pick up to-dos sent from the phone while the dashboard is open
 
 /* ============ INIT ============ */
 let _changed=ensureWeek();
@@ -5197,7 +5257,7 @@ if(_changed)localStorage.setItem(KEY,JSON.stringify(S));
 renderAll();
 setInterval(tick,1000*30);tick(); // after every definition: tick can save, which reaches the sync layer
 if(syncOn()){pullNow();setTimeout(imgSyncAll,3000);gcalRefresh(true);}
-pushInit(); // fetch latest from the cloud on startup, then top up any pictures it's missing
+pushInit();setTimeout(inboxCollect,1500); // fetch latest from the cloud on startup, then top up any pictures it's missing
 if(!S.tasks.length&&!S.students.length&&!S.uni.length&&!S.events.length){
   document.getElementById('today-urgent').innerHTML=empty('i-spark','Welcome! Go to <b>Backup &amp; Settings</b> → <b>Load demo data</b> to explore, or just start adding your own.');
 }
