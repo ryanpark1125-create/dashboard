@@ -284,13 +284,11 @@
   .empty .big .ico{width:24px;height:24px;color:var(--muted)}
 
   /* General to-do list */
-  .gen-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .gen-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
   .gen-add input,.gen-add select{border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--soft-bg);transition:.15s;min-width:0}
   .gen-add input:focus,.gen-add select:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px var(--accent-soft)}
   .gen-add #gen-title{flex:1 1 240px}
   .gen-add #gen-due{flex:0 1 150px}
-  #sec-tasks .card .filters{margin-bottom:6px}
-  #sec-tasks .card .chip{padding:5px 12px;font-size:12px;box-shadow:none}
   .tk-grp{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:14px 0 2px}
   .tk-grp.overdue{color:var(--red)}
   .tk-grp+.item{border-top:none}
@@ -1215,12 +1213,6 @@
           <select id="gen-cat" aria-label="Category"><option value="uni">Uni</option><option value="cube">CUBE</option><option value="personal">Personal</option></select>
           <button class="btn" onclick="addGeneral()"><svg class="ico"><use href="#i-plus"/></svg> Add</button>
         </div>
-        <div class="filters" id="task-filters">
-          <button class="chip active" data-f="all">All</button>
-          <button class="chip" data-f="uni">Uni</button>
-          <button class="chip" data-f="cube">CUBE</button>
-          <button class="chip" data-f="personal">Personal</button>
-        </div>
         <div id="task-list"></div>
       </div>
 
@@ -1909,10 +1901,6 @@ document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>{
 
 /* ============ TASKS ============ */
 let taskFilter='all';
-document.querySelectorAll('#task-filters .chip').forEach(c=>c.onclick=()=>{
-  document.querySelectorAll('#task-filters .chip').forEach(x=>x.classList.remove('active'));
-  c.classList.add('active');taskFilter=c.dataset.f;renderTasks();
-});
 function openTaskModal(id){
   editId=id||null;
   const t=id?S.tasks.find(x=>x.id===id):{title:'',cat:'uni',due:'',repeat:'none',general:true};
