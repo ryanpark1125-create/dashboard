@@ -283,6 +283,31 @@
   .empty .big{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--soft-bg);margin:0 auto 12px}
   .empty .big .ico{width:24px;height:24px;color:var(--muted)}
 
+  /* General to-do list */
+  .gen-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .gen-add input,.gen-add select{border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--soft-bg);transition:.15s;min-width:0}
+  .gen-add input:focus,.gen-add select:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px var(--accent-soft)}
+  .gen-add #gen-title{flex:1 1 240px}
+  .gen-add #gen-due{flex:0 1 150px}
+  #sec-tasks .card .filters{margin-bottom:6px}
+  #sec-tasks .card .chip{padding:5px 12px;font-size:12px;box-shadow:none}
+  .tk-grp{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:14px 0 2px}
+  .tk-grp.overdue{color:var(--red)}
+  .tk-grp+.item{border-top:none}
+  .due-pill{flex:none;align-self:center;border:1px solid var(--line);background:var(--soft-bg);color:var(--ink);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:.14s}
+  .due-pill small{font-size:11px;font-weight:600;color:var(--muted)}
+  .due-pill:hover{border-color:var(--muted)}
+  .due-pill.overdue{background:var(--red-soft);border-color:transparent;color:var(--red)}
+  .due-pill.today{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+  .due-pill.overdue small,.due-pill.today small{color:inherit;opacity:.85}
+  .due-pill.none{border-style:dashed;background:none;color:var(--muted);font-weight:600}
+  .item .x.mid{align-self:center;margin-left:0}
+  .kdue{display:flex;align-items:center;gap:6px;border:1px dashed var(--line);border-radius:9px;padding:6px 8px;margin-bottom:6px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;min-width:0}
+  .kdue b{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);flex:none}
+  .kdue span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kdue:hover{border-color:var(--muted);color:var(--ink)}
+  @media(max-width:560px){.gen-add #gen-due,.gen-add select{flex:1 1 120px}.due-pill small{display:none}}
+
   /* Add rows / filters */
   .filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
   .chip{border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:22px;font-size:12.5px;font-weight:700;color:var(--muted);box-shadow:var(--shadow-sm);transition:.15s}
@@ -1176,12 +1201,31 @@
     <section class="section" id="sec-tasks">
       <div class="page-head">
         <div class="ph-left"><div class="ph-ico c-blue"><svg class="ico"><use href="#i-checkcircle"/></svg></div>
-          <div><h2>Tasks</h2><div class="sub">Everything on your plate, one list.</div></div></div>
+          <div><h2>Tasks</h2><div class="sub">A to-do list with due dates, and a week board for planning each day.</div></div></div>
         <button class="btn" onclick="openTaskModal()"><svg class="ico"><use href="#i-plus"/></svg> New task</button>
       </div>
 
-      <!-- Weekly planner -->
+      <!-- General to-do list -->
       <div class="card accent-top">
+        <h3><span class="hic c-blue"><svg class="ico"><use href="#i-checkcircle"/></svg></span> To-do list
+          <span class="count" id="todo-count" style="margin-left:6px"></span></h3>
+        <div class="gen-add">
+          <input id="gen-title" placeholder="Add a to-do, e.g. Submit case report" onkeydown="if(event.key==='Enter')addGeneral()">
+          <input type="date" id="gen-due" title="Due date (optional)" aria-label="Due date (optional)" onkeydown="if(event.key==='Enter')addGeneral()">
+          <select id="gen-cat" aria-label="Category"><option value="uni">Uni</option><option value="cube">CUBE</option><option value="personal">Personal</option></select>
+          <button class="btn" onclick="addGeneral()"><svg class="ico"><use href="#i-plus"/></svg> Add</button>
+        </div>
+        <div class="filters" id="task-filters">
+          <button class="chip active" data-f="all">All</button>
+          <button class="chip" data-f="uni">Uni</button>
+          <button class="chip" data-f="cube">CUBE</button>
+          <button class="chip" data-f="personal">Personal</button>
+        </div>
+        <div id="task-list"></div>
+      </div>
+
+      <!-- Weekly planner -->
+      <div class="card" style="margin-top:18px">
         <h3><span class="hic c-blue"><svg class="ico"><use href="#i-calendar"/></svg></span> This week
           <span class="count" id="week-label" style="margin-left:8px;font-weight:600"></span></h3>
         <div class="kanban" id="kanban"></div>
@@ -1191,17 +1235,10 @@
           <span class="count" id="week2-label" style="margin-left:8px;font-weight:600"></span></h3>
         <div class="kanban" id="kanban2"></div>
       </div>
-
-      <div style="height:8px"></div>
-      <div class="filters" id="task-filters">
-        <button class="chip active" data-f="all">All</button>
-        <button class="chip" data-f="uni">Uni</button>
-        <button class="chip" data-f="cube">CUBE</button>
-        <button class="chip" data-f="personal">Personal</button>
-      </div>
-      <div class="card accent-top">
-        <h3><span class="hic c-blue"><svg class="ico"><use href="#i-checkcircle"/></svg></span> To-do <span class="count" id="todo-count" style="margin-left:6px"></span></h3>
-        <div id="task-list"></div>
+      <div class="card" id="later-card" style="margin-top:18px" hidden>
+        <h3><span class="hic c-blue"><svg class="ico"><use href="#i-calclock"/></svg></span> Planned for later
+          <span class="count" id="later-count" style="margin-left:6px"></span></h3>
+        <div id="later-list"></div>
       </div>
       <!-- Overdue tasks -->
       <div class="card" style="margin-top:18px">
@@ -1878,7 +1915,8 @@ document.querySelectorAll('#task-filters .chip').forEach(c=>c.onclick=()=>{
 });
 function openTaskModal(id){
   editId=id||null;
-  const t=id?S.tasks.find(x=>x.id===id):{title:'',cat:'uni',due:'',repeat:'none'};
+  const t=id?S.tasks.find(x=>x.id===id):{title:'',cat:'uni',due:'',repeat:'none',general:true};
+  const gen=isGeneral(t);
   const reps=[['none','Does not repeat'],['daily','Daily'],['weekly','Weekly'],['fortnightly','Fortnightly'],['monthly','Monthly']];
   showModal(`<h3>${id?'Edit':'New'} task</h3>
     <div class="field"><label>Task</label><input id="m-title" value="${esc(t.title)}" placeholder="e.g. Finish anatomy lab report"></div>
@@ -1886,11 +1924,15 @@ function openTaskModal(id){
       <div><label>Category</label><select id="m-cat">${opt(['uni','cube','personal'],t.cat)}</select></div>
       <div><label>Due date</label><input type="date" id="m-due" value="${t.due||''}"></div>
     </div>
-    <div class="field"><label>Repeat</label><select id="m-repeat">${reps.map(([v,l])=>`<option value="${v}" ${v===(t.repeat||'none')?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="field two">
+      <div><label>Repeat</label><select id="m-repeat">${reps.map(([v,l])=>`<option value="${v}" ${v===(t.repeat||'none')?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div><label>Goes in</label><select id="m-list"><option value="general" ${gen?'selected':''}>To-do list</option><option value="day" ${gen?'':'selected'}>Week board (that day)</option></select></div>
+    </div>
+    <div class="chip-hint" style="margin:-6px 0 4px">To-do list: a general task, due date optional. Week board: a task to do on that particular day.</div>
     ${actions(id,'deleteTask')}`,()=>{
       const title=val('m-title').trim();if(!title)return;
-      const o={id:id||uid(),title,cat:val('m-cat'),due:val('m-due'),repeat:val('m-repeat'),done:t.done||false};
-      if(o.repeat!=='none'&&!o.due)o.due=todayStr(); // repeats need a date to anchor to
+      const o={...t,id:id||uid(),title,cat:val('m-cat'),due:val('m-due'),repeat:val('m-repeat'),done:t.done||false,general:val('m-list')==='general'};
+      if(!o.due&&(o.repeat!=='none'||!o.general))o.due=todayStr(); // repeats and board tasks need a date
       if(id)S.tasks=S.tasks.map(x=>x.id===id?o:x);else S.tasks.push(o);
       save();closeModal();
     });
@@ -1911,7 +1953,7 @@ function toggleTask(id){
   const t=S.tasks.find(x=>x.id===id);
   t.done=!t.done;
   if(t.done&&t.repeat&&t.repeat!=='none'){ // completing a repeating task spawns the next occurrence
-    S.tasks.push({id:uid(),title:t.title,cat:t.cat,due:nextDueDate(t.due,t.repeat),repeat:t.repeat,done:false});
+    S.tasks.push({id:uid(),title:t.title,cat:t.cat,due:nextDueDate(t.due,t.repeat),repeat:t.repeat,done:false,general:!!t.general});
     t.repeat='none'; // this instance is finished — the new one carries the recurrence
   }
   save();
@@ -1932,17 +1974,48 @@ function taskRow(t){
   </div>`;
 }
 function clearDone(){if(!confirm('Remove all completed tasks? (They\'ll be permanently deleted.)'))return;S.tasks=S.tasks.filter(t=>!t.done);save();}
+// A general to-do sits in the To-do list (due date optional). Anything else is a day task on the week board.
+function isGeneral(t){return !!t.general||!t.due;}
+function addGeneral(){
+  const inp=document.getElementById('gen-title');const title=inp.value.trim();if(!title){inp.focus();return;}
+  const due=document.getElementById('gen-due');
+  S.tasks.push({id:uid(),title:title.slice(0,300),cat:val('gen-cat'),due:due.value||'',repeat:'none',done:false,general:true});
+  inp.value='';due.value='';save();inp.focus();
+}
+function fullDue(d){return new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});}
+function genRow(t){
+  const n=daysBetween(t.due);
+  const rel=t.due?(n<0?Math.abs(n)+'d overdue':n===0?'today':n===1?'tomorrow':'in '+n+'d'):'';
+  return `<div class="item">
+    <button class="check" onclick="toggleTask('${t.id}')" title="Mark done"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+    <div class="body" onclick="openTaskModal('${t.id}')" style="cursor:pointer">
+      <div class="title">${esc(t.title)}</div>
+      <div class="meta"><span class="tag ${t.cat}">${lbl(t.cat)}</span>${t.repeat&&t.repeat!=='none'?`<span class="tag personal">↻ ${cap(t.repeat)}</span>`:''}</div>
+    </div>
+    ${t.due?`<button class="due-pill ${dueClass(t.due)}" onclick="openTaskModal('${t.id}')" title="Change the due date">${fullDue(t.due)} <small>${rel}</small></button>`
+           :`<button class="due-pill none" onclick="openTaskModal('${t.id}')">+ Due date</button>`}
+    <button class="x mid" onclick="deleteTask('${t.id}')" title="Delete"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`;
+}
 function renderTasks(){
-  // Active to-dos
-  let active=S.tasks.filter(t=>!t.done);
-  if(taskFilter!=='all')active=active.filter(t=>t.cat===taskFilter);
-  active.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
-  document.getElementById('task-list').innerHTML=active.length?active.map(taskRow).join(''):empty('i-spark','Nothing to do here. You\'re on top of it.');
-  document.getElementById('todo-count').textContent=active.length?`(${active.length})`:'';
+  const inF=t=>taskFilter==='all'||t.cat===taskFilter;
+  // General to-do list, grouped by how soon it is due
+  const gen=S.tasks.filter(t=>!t.done&&isGeneral(t)&&inF(t)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const groups=[['Overdue','overdue',t=>t.due&&daysBetween(t.due)<0],['Due in the next 7 days','',t=>t.due&&daysBetween(t.due)>=0&&daysBetween(t.due)<=7],
+    ['Due later','',t=>t.due&&daysBetween(t.due)>7],['No due date','',t=>!t.due]];
+  document.getElementById('task-list').innerHTML=gen.length?groups.map(([label,cls,test])=>{
+    const rows=gen.filter(test);
+    return rows.length?`<div class="tk-grp ${cls}">${label} · ${rows.length}</div>`+rows.map(genRow).join(''):'';
+  }).join(''):empty('i-spark',taskFilter==='all'?'Nothing on the list. Add a to-do above, with a due date if it has one.':'Nothing in this category.');
+  document.getElementById('todo-count').textContent=gen.length?`(${gen.length})`:'';
+  // Day tasks dated beyond the two week boards
+  const edge=dateForDay('sun',1);
+  const later=S.tasks.filter(t=>!t.done&&!isGeneral(t)&&t.due>edge&&inF(t)).sort((a,b)=>a.due.localeCompare(b.due));
+  document.getElementById('later-card').hidden=!later.length;
+  document.getElementById('later-list').innerHTML=later.map(taskRow).join('');
+  document.getElementById('later-count').textContent=later.length?`(${later.length})`:'';
   // Done checklist
-  let done=S.tasks.filter(t=>t.done);
-  if(taskFilter!=='all')done=done.filter(t=>t.cat===taskFilter);
-  done.sort((a,b)=>(b.due||'').localeCompare(a.due||''));
+  const done=S.tasks.filter(t=>t.done&&inF(t)).sort((a,b)=>(b.due||'').localeCompare(a.due||''));
   document.getElementById('done-list').innerHTML=done.length?done.map(taskRow).join(''):empty('i-checkcircle','Nothing done yet. Tick a to-do to move it here.');
   document.getElementById('done-count').textContent=done.length?`(${done.length})`:'';
   document.getElementById('clear-done').style.display=done.length?'':'none';
@@ -2005,7 +2078,8 @@ function fmtDay(d){return new Date(d).toLocaleDateString(undefined,{month:'short
 // the calendar date for a day-key, w weeks ahead of the current week (w=0 → this week)
 function dateForDay(d,w){const idx=DAYS.indexOf(d);const dt=new Date(S.week.start);dt.setDate(dt.getDate()+idx+(w||0)*7);return ymd(dt);}
 // dated tasks landing on that day of that week
-function datedTasksFor(d,w){const ds=dateForDay(d,w);return S.tasks.filter(t=>t.due===ds);}
+function datedTasksFor(d,w){const ds=dateForDay(d,w);return S.tasks.filter(t=>t.due===ds&&!isGeneral(t));}
+function dueMarkersFor(d,w){const ds=dateForDay(d,w);return S.tasks.filter(t=>t.due===ds&&isGeneral(t)&&!t.done);}
 function dayOpenCount(d,w){return datedTasksFor(d,w).filter(t=>!t.done).length;}
 function kCardTask(d,t,w){return `<div class="kcard ${t.done?'done':''}" draggable="true" ondragstart="dragStart(event,'task','${t.id}','${d}',${w||0})" ondragend="this.classList.remove('dragging')">
   <button class="check sm ${t.done?'done':''}" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
@@ -2018,7 +2092,8 @@ function boardHTML(w){
     const open=dayOpenCount(d,w);
     const combined=datedTasksFor(d,w).slice();
     combined.sort((a,b)=>(a.done?1:0)-(b.done?1:0));
-    const cards=combined.map(t=>kCardTask(d,t,w)).join('');
+    const marks=dueMarkersFor(d,w).map(t=>`<div class="kdue" onclick="openTaskModal('${t.id}')" title="From your to-do list, due this day"><b>Due</b><span>${esc(t.title)}</span></div>`).join('');
+    const cards=marks+combined.map(t=>kCardTask(d,t,w)).join('');
     return `<div class="kcol ${(w===0&&d===today)?'today':''}" ondragover="dragOverCol(event)"
         ondragenter="this.classList.add('drop-on')" ondragleave="this.classList.remove('drop-on')"
         ondrop="this.classList.remove('drop-on');dropCard(event,'${d}',${w})">
@@ -2037,7 +2112,7 @@ function renderWeek(){
   if(lastAddDay){const n=document.getElementById('kadd-'+lastAddDay);if(n)n.focus();lastAddDay=null;}
 }
 /* overdue — tasks past their due date (replaces the old Delayed store) */
-function overdueTasks(){return S.tasks.filter(t=>!t.done&&t.due&&daysBetween(t.due)<0).sort((a,b)=>a.due.localeCompare(b.due));}
+function overdueTasks(){return S.tasks.filter(t=>!t.done&&!isGeneral(t)&&daysBetween(t.due)<0).sort((a,b)=>a.due.localeCompare(b.due));} // day tasks only; overdue to-dos stay in the To-do list
 function overdueToToday(id){const t=S.tasks.find(x=>x.id===id);if(t){t.due=todayStr();save();}}
 function overdueAllToday(){
   const od=overdueTasks();if(!od.length)return;
@@ -2053,7 +2128,7 @@ function renderOverdue(){
       <div class="meta"><span class="tag ${t.cat}">${lbl(t.cat)}</span><span class="due overdue">${dueLabel(t.due)}</span></div></div>
     <button class="mini-btn" onclick="overdueToToday('${t.id}')">→ Today</button>
     <button class="x" onclick="deleteTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>`).join(''):empty('i-checkcircle','Nothing overdue. Tasks past their due date land here.');
+  </div>`).join(''):empty('i-checkcircle','Nothing overdue. Day tasks you did not finish land here.');
   document.getElementById('delayed-count').textContent=od.length?`(${od.length})`:'';
   document.getElementById('clear-delayed').style.display=od.length?'':'none';
 }
