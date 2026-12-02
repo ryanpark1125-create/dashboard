@@ -304,7 +304,7 @@
   .kdue b{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);flex:none}
   .kdue span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kdue:hover{border-color:var(--muted);color:var(--ink)}
-  @media(max-width:560px){.gen-add #gen-due,.gen-add select{flex:1 1 120px}.due-pill small{display:none}}
+  @media(max-width:560px){.gen-add #gen-due{flex:1 1 120px}.due-pill small{display:none}}
 
   /* Add rows / filters */
   .filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -965,8 +965,6 @@
   .kcard .ktitle{flex:1;min-width:0;font-size:12.5px;font-weight:600;word-break:break-word;line-height:1.35}
   .check.sm{width:17px;height:17px;border-width:2px;border-radius:6px;flex:none;margin-top:0}
   .check.sm svg{width:10px;height:10px}
-  .kdot{width:8px;height:8px;border-radius:50%;flex:none}
-  .kdot.uni{background:var(--accent)}.kdot.cube{background:var(--purple)}.kdot.personal{background:var(--muted)}
   .kx{flex:none;color:#c3cad6;background:none;border:none;padding:0;line-height:0;opacity:0;transition:.12s}
   .kx svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
   .kcard:hover .kx{opacity:1}
@@ -1210,7 +1208,6 @@
         <div class="gen-add">
           <input id="gen-title" placeholder="Add a to-do, e.g. Submit case report" onkeydown="if(event.key==='Enter')addGeneral()">
           <input type="date" id="gen-due" title="Due date (optional)" aria-label="Due date (optional)" onkeydown="if(event.key==='Enter')addGeneral()">
-          <select id="gen-cat" aria-label="Category"><option value="uni">Uni</option><option value="cube">CUBE</option><option value="personal">Personal</option></select>
           <button class="btn" onclick="addGeneral()"><svg class="ico"><use href="#i-plus"/></svg> Add</button>
         </div>
         <div id="task-list"></div>
@@ -1900,26 +1897,22 @@ document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>{
 });
 
 /* ============ TASKS ============ */
-let taskFilter='all';
 function openTaskModal(id){
   editId=id||null;
-  const t=id?S.tasks.find(x=>x.id===id):{title:'',cat:'uni',due:'',repeat:'none',general:true};
+  const t=id?S.tasks.find(x=>x.id===id):{title:'',cat:'personal',due:'',repeat:'none',general:true};
   const gen=isGeneral(t);
   const reps=[['none','Does not repeat'],['daily','Daily'],['weekly','Weekly'],['fortnightly','Fortnightly'],['monthly','Monthly']];
   showModal(`<h3>${id?'Edit':'New'} task</h3>
     <div class="field"><label>Task</label><input id="m-title" value="${esc(t.title)}" placeholder="e.g. Finish anatomy lab report"></div>
     <div class="field two">
-      <div><label>Category</label><select id="m-cat">${opt(['uni','cube','personal'],t.cat)}</select></div>
       <div><label>Due date</label><input type="date" id="m-due" value="${t.due||''}"></div>
-    </div>
-    <div class="field two">
       <div><label>Repeat</label><select id="m-repeat">${reps.map(([v,l])=>`<option value="${v}" ${v===(t.repeat||'none')?'selected':''}>${l}</option>`).join('')}</select></div>
-      <div><label>Goes in</label><select id="m-list"><option value="general" ${gen?'selected':''}>To-do list</option><option value="day" ${gen?'':'selected'}>Week board (that day)</option></select></div>
     </div>
+    <div class="field"><label>Goes in</label><select id="m-list"><option value="general" ${gen?'selected':''}>To-do list</option><option value="day" ${gen?'':'selected'}>Week board (that day)</option></select></div>
     <div class="chip-hint" style="margin:-6px 0 4px">To-do list: a general task, due date optional. Week board: a task to do on that particular day.</div>
     ${actions(id,'deleteTask')}`,()=>{
       const title=val('m-title').trim();if(!title)return;
-      const o={...t,id:id||uid(),title,cat:val('m-cat'),due:val('m-due'),repeat:val('m-repeat'),done:t.done||false,general:val('m-list')==='general'};
+      const o={...t,id:id||uid(),title,cat:t.cat||'personal',due:val('m-due'),repeat:val('m-repeat'),done:t.done||false,general:val('m-list')==='general'};
       if(!o.due&&(o.repeat!=='none'||!o.general))o.due=todayStr(); // repeats and board tasks need a date
       if(id)S.tasks=S.tasks.map(x=>x.id===id?o:x);else S.tasks.push(o);
       save();closeModal();
@@ -1953,7 +1946,6 @@ function taskRow(t){
     <div class="body" onclick="openTaskModal('${t.id}')" style="cursor:pointer">
       <div class="title">${esc(t.title)}</div>
       <div class="meta">
-        <span class="tag ${t.cat}">${lbl(t.cat)}</span>
         ${t.repeat&&t.repeat!=='none'?`<span class="tag personal">↻ ${cap(t.repeat)}</span>`:''}
         ${t.due?`<span class="due ${dueClass(t.due)}">${dueLabel(t.due)}</span>`:''}
       </div>
@@ -1967,7 +1959,7 @@ function isGeneral(t){return !!t.general||!t.due;}
 function addGeneral(){
   const inp=document.getElementById('gen-title');const title=inp.value.trim();if(!title){inp.focus();return;}
   const due=document.getElementById('gen-due');
-  S.tasks.push({id:uid(),title:title.slice(0,300),cat:val('gen-cat'),due:due.value||'',repeat:'none',done:false,general:true});
+  S.tasks.push({id:uid(),title:title.slice(0,300),cat:'personal',due:due.value||'',repeat:'none',done:false,general:true});
   inp.value='';due.value='';save();inp.focus();
 }
 function fullDue(d){return new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});}
@@ -1978,7 +1970,7 @@ function genRow(t){
     <button class="check" onclick="toggleTask('${t.id}')" title="Mark done"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
     <div class="body" onclick="openTaskModal('${t.id}')" style="cursor:pointer">
       <div class="title">${esc(t.title)}</div>
-      <div class="meta"><span class="tag ${t.cat}">${lbl(t.cat)}</span>${t.repeat&&t.repeat!=='none'?`<span class="tag personal">↻ ${cap(t.repeat)}</span>`:''}</div>
+      ${t.repeat&&t.repeat!=='none'?`<div class="meta"><span class="tag personal">↻ ${cap(t.repeat)}</span></div>`:''}
     </div>
     ${t.due?`<button class="due-pill ${dueClass(t.due)}" onclick="openTaskModal('${t.id}')" title="Change the due date">${fullDue(t.due)} <small>${rel}</small></button>`
            :`<button class="due-pill none" onclick="openTaskModal('${t.id}')">+ Due date</button>`}
@@ -1986,24 +1978,23 @@ function genRow(t){
   </div>`;
 }
 function renderTasks(){
-  const inF=t=>taskFilter==='all'||t.cat===taskFilter;
   // General to-do list, grouped by how soon it is due
-  const gen=S.tasks.filter(t=>!t.done&&isGeneral(t)&&inF(t)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const gen=S.tasks.filter(t=>!t.done&&isGeneral(t)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
   const groups=[['Overdue','overdue',t=>t.due&&daysBetween(t.due)<0],['Due in the next 7 days','',t=>t.due&&daysBetween(t.due)>=0&&daysBetween(t.due)<=7],
     ['Due later','',t=>t.due&&daysBetween(t.due)>7],['No due date','',t=>!t.due]];
   document.getElementById('task-list').innerHTML=gen.length?groups.map(([label,cls,test])=>{
     const rows=gen.filter(test);
     return rows.length?`<div class="tk-grp ${cls}">${label} · ${rows.length}</div>`+rows.map(genRow).join(''):'';
-  }).join(''):empty('i-spark',taskFilter==='all'?'Nothing on the list. Add a to-do above, with a due date if it has one.':'Nothing in this category.');
+  }).join(''):empty('i-spark','Nothing on the list. Add a to-do above, with a due date if it has one.');
   document.getElementById('todo-count').textContent=gen.length?`(${gen.length})`:'';
   // Day tasks dated beyond the two week boards
   const edge=dateForDay('sun',1);
-  const later=S.tasks.filter(t=>!t.done&&!isGeneral(t)&&t.due>edge&&inF(t)).sort((a,b)=>a.due.localeCompare(b.due));
+  const later=S.tasks.filter(t=>!t.done&&!isGeneral(t)&&t.due>edge).sort((a,b)=>a.due.localeCompare(b.due));
   document.getElementById('later-card').hidden=!later.length;
   document.getElementById('later-list').innerHTML=later.map(taskRow).join('');
   document.getElementById('later-count').textContent=later.length?`(${later.length})`:'';
   // Done checklist
-  const done=S.tasks.filter(t=>t.done&&inF(t)).sort((a,b)=>(b.due||'').localeCompare(a.due||''));
+  const done=S.tasks.filter(t=>t.done).sort((a,b)=>(b.due||'').localeCompare(a.due||''));
   document.getElementById('done-list').innerHTML=done.length?done.map(taskRow).join(''):empty('i-checkcircle','Nothing done yet. Tick a to-do to move it here.');
   document.getElementById('done-count').textContent=done.length?`(${done.length})`:'';
   document.getElementById('clear-done').style.display=done.length?'':'none';
@@ -2072,7 +2063,6 @@ function dayOpenCount(d,w){return datedTasksFor(d,w).filter(t=>!t.done).length;}
 function kCardTask(d,t,w){return `<div class="kcard ${t.done?'done':''}" draggable="true" ondragstart="dragStart(event,'task','${t.id}','${d}',${w||0})" ondragend="this.classList.remove('dragging')">
   <button class="check sm ${t.done?'done':''}" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
   <span class="ktitle" onclick="openTaskModal('${t.id}')" style="cursor:pointer">${t.repeat&&t.repeat!=='none'?'↻ ':''}${esc(t.title)}</span>
-  <span class="kdot ${t.cat}" title="${lbl(t.cat)}"></span>
   <button class="kx" onclick="deleteTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;}
 function boardHTML(w){
   const today=todayDayKey();
@@ -2113,7 +2103,7 @@ function renderOverdue(){
   el.innerHTML=od.length?od.map(t=>`<div class="item">
     <button class="check" onclick="toggleTask('${t.id}')" title="Mark done"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
     <div class="body" onclick="openTaskModal('${t.id}')" style="cursor:pointer"><div class="title">${esc(t.title)}</div>
-      <div class="meta"><span class="tag ${t.cat}">${lbl(t.cat)}</span><span class="due overdue">${dueLabel(t.due)}</span></div></div>
+      <div class="meta"><span class="due overdue">${dueLabel(t.due)}</span></div></div>
     <button class="mini-btn" onclick="overdueToToday('${t.id}')">→ Today</button>
     <button class="x" onclick="deleteTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>`).join(''):empty('i-checkcircle','Nothing overdue. Day tasks you did not finish land here.');
@@ -3993,7 +3983,7 @@ function renderBuyList(){
 /* ============ TODAY / OVERVIEW ============ */
 function allDated(){
   const out=[];
-  S.tasks.filter(t=>!t.done&&t.due).forEach(t=>out.push({kind:'Task',cat:t.cat,title:t.title,due:t.due}));
+  S.tasks.filter(t=>!t.done&&t.due).forEach(t=>out.push({kind:'Task',cat:'personal',title:t.title,due:t.due}));
   S.uni.filter(u=>!u.done&&u.due).forEach(u=>out.push({kind:u.type==='exam'?'Exam':'Uni',cat:'uni',title:u.title,due:u.due}));
   // expand events (incl. recurring) across the next 8 days
   const t0=todayStr();
@@ -4815,7 +4805,7 @@ function renderQuickAdd(){
       </ol>
       <label>Address to paste in step 3</label>
       <div style="display:flex;gap:8px"><input id="qa-url" readonly value="${esc(QA_URL)}" style="flex:1;font-family:var(--mono);font-size:12px" onclick="this.select()"><button class="btn ghost" onclick="qaCopy(this)">Copy</button></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55">Optional extra fields: <code>due</code> set to <code>today</code>, <code>tomorrow</code> or a date like <code>2026-12-05</code>, and <code>cat</code> set to <code>uni</code>, <code>cube</code> or <code>personal</code>. Your sync code sits inside the Shortcut, so don't share the Shortcut with anyone.</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55">Optional extra field: <code>due</code> set to <code>today</code>, <code>tomorrow</code> or a date like <code>2026-12-05</code>. Your sync code sits inside the Shortcut, so don't share the Shortcut with anyone.</div>
       </div>
     </details>`;
 }
