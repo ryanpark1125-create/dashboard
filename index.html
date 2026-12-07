@@ -1109,6 +1109,7 @@
   <symbol id="i-chess" viewBox="0 0 24 24"><path d="M8 20h8M9 17h6l-1-3.5h-4z"/><path d="M10 13.5c-1.5-2-1.5-4.5-.5-6h5c1 1.5 1 4-.5 6"/><path d="M9.5 7.5l1.5-3h2l1.5 3"/></symbol>
   <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 10l-2.5 2 2.5 2"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M14 10h4M14 13.5h4"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.6-1.4A3.8 3.8 0 0 1 17.5 18z"/><path d="M9 13.5l2 2 4-4"/></symbol>
 </defs></svg>
 
@@ -1127,6 +1128,7 @@
     <button class="nav-item sub" data-nav="plogs"><svg class="ico"><use href="#i-users"/></svg>Patient log</button>
     <button class="nav-item sub" data-nav="notes"><svg class="ico"><use href="#i-doc"/></svg>Notes</button>
     <button class="nav-item sub" data-nav="omfs"><svg class="ico"><use href="#i-folder"/></svg>OMFS logbook</button>
+    <button class="nav-item sub" data-nav="refs"><svg class="ico"><use href="#i-idcard"/></svg>OMFS referees</button>
     <button class="nav-item" data-nav="hobbies"><svg class="ico"><use href="#i-spark"/></svg>Hobbies</button>
     <button class="nav-item sub" data-nav="bjj"><svg class="ico"><use href="#i-belt"/></svg>BJJ</button>
     <button class="nav-item sub" data-nav="bible"><svg class="ico"><use href="#i-book"/></svg>Bible</button>
@@ -1329,6 +1331,20 @@
         <div id="omfs-cats" style="margin:-4px 0 14px"></div>
         <div class="table-wrap"><div id="omfs-table"></div></div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:12px">Keep entries de-identified: no patient names, record numbers or dates of birth.</div>
+      </div>
+    </section>
+
+    <!-- UNI · OMFS REFEREES -->
+    <section class="section" id="sec-refs">
+      <div class="page-head">
+        <div class="ph-left"><div class="ph-ico c-purple"><svg class="ico"><use href="#i-idcard"/></svg></div>
+          <div><h2>OMFS referees</h2><div class="sub">People from OMFS who could act as a referee, and how you know them.</div></div></div>
+        <button class="btn" onclick="openRefModal()"><svg class="ico"><use href="#i-plus"/></svg> Add referee</button>
+      </div>
+      <div class="card accent-top">
+        <h3><span class="hic c-purple"><svg class="ico"><use href="#i-idcard"/></svg></span> Referees <span class="count" id="ref-count" style="margin-left:6px"></span>
+          <input class="pt-input" id="ref-search" placeholder="Search name, number, email…" style="margin-left:auto;max-width:260px;font-weight:600" oninput="renderRefs()"></h3>
+        <div class="table-wrap"><div id="ref-table"></div></div>
       </div>
     </section>
 
@@ -1850,7 +1866,7 @@
 const KEY='dashboard_v1';
 const blank={tasks:[],events:[],uni:[],hours:{done:0,target:0},students:[],admin:[],
   week:{start:'',days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}},delayed:[],finances:[],
-  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],chessNotes:'',chessPages:[],chessDocs:{}};
+  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],chessNotes:'',chessPages:[],chessDocs:{}};
 let S=load();
 migrateCube();
 let editId=null;
@@ -2832,7 +2848,48 @@ function openOmfsModal(id){
   setTimeout(()=>{const f=document.getElementById('m-proc');if(f&&!id)f.focus();},80);
 }
 function deleteOmfs(id){if(!confirm('Delete this case from the logbook?'))return;S.omfsLogs=omfs().filter(x=>x.id!==id);save();closeModal();}
+/* ---- OMFS referees: name, number, email, how we met ---- */
+function refs(){if(!Array.isArray(S.omfsRefs))S.omfsRefs=[];return S.omfsRefs;}
+function openRefModal(id){
+  editId=id||null;
+  const r=id?refs().find(x=>x.id===id):{name:'',number:'',email:'',met:''};
+  if(!r)return;
+  showModal(`<h3>${id?'Edit':'Add'} referee</h3>
+    <div class="field"><label>Name</label><input id="m-name" value="${esc(r.name)}" placeholder="e.g. Dr Jane Nguyen" autocomplete="off"></div>
+    <div class="field two">
+      <div><label>Number</label><input id="m-number" type="tel" value="${esc(r.number)}" placeholder="04xx xxx xxx" autocomplete="off"></div>
+      <div><label>Email</label><input id="m-email" type="email" value="${esc(r.email)}" placeholder="name@example.com" autocomplete="off"></div>
+    </div>
+    <div class="field"><label>How we met</label><textarea id="m-met" rows="3" placeholder="e.g. Supervised me in theatre at John Hunter, Dec 2026">${esc(r.met)}</textarea></div>
+    ${actions(id,'deleteRef')}`,()=>{
+      const name=val('m-name').trim();if(!name)return document.getElementById('m-name').focus();
+      const n={id:id||uid(),name,number:val('m-number').trim(),email:val('m-email').trim(),met:val('m-met').trim()};
+      if(id)S.omfsRefs=refs().map(x=>x.id===id?n:x);else refs().push(n);
+      save();closeModal();
+    });
+}
+function deleteRef(id){if(!confirm('Remove this referee?'))return;S.omfsRefs=refs().filter(x=>x.id!==id);save();closeModal();}
+function renderRefs(){
+  const tb=document.getElementById('ref-table');if(!tb)return;
+  const all=refs().slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  document.getElementById('ref-count').textContent=all.length?`(${all.length})`:'';
+  const q=(document.getElementById('ref-search').value||'').trim().toLowerCase();
+  const ls=all.filter(x=>!q||[x.name,x.number,x.email,x.met].join(' ').toLowerCase().includes(q));
+  if(!all.length){tb.innerHTML=empty('i-idcard','No referees yet. Click “Add referee” when you meet someone who could vouch for you.');return;}
+  if(!ls.length){tb.innerHTML=empty('i-idcard','No referees match that search.');return;}
+  const stop='onclick="event.stopPropagation()"';
+  tb.innerHTML=`<table class="ptable" style="min-width:620px"><thead><tr>
+    <th style="width:22%">Name</th><th style="width:150px">Number</th><th style="width:24%">Email</th><th>How we met</th><th></th>
+    </tr></thead><tbody>${ls.map(x=>`<tr onclick="openRefModal('${x.id}')" style="cursor:pointer">
+      <td><div class="omfs-proc">${esc(x.name)}</div></td>
+      <td>${x.number?`<a href="tel:${esc(x.number.replace(/[^\d+]/g,''))}" ${stop}>${esc(x.number)}</a>`:'—'}</td>
+      <td style="word-break:break-word">${x.email?`<a href="mailto:${esc(x.email)}" ${stop}>${esc(x.email)}</a>`:'—'}</td>
+      <td class="learnt" style="white-space:pre-line">${esc(x.met)||'—'}</td>
+      <td class="pact"><button class="x" onclick="event.stopPropagation();deleteRef('${x.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td>
+    </tr>`).join('')}</tbody></table>`;
+}
 function renderOmfs(){
+  renderRefs(); // the referees page refreshes alongside the logbook
   const tb=document.getElementById('omfs-table');if(!tb)return;
   document.getElementById('omfs-sites').innerHTML=OMFS_SITES.map(([k,n])=>
     `<button class="seg-b ${k===omfsSite?'active':''}" onclick="setOmfsSite('${k}')">${n}<span class="n">${omfs().filter(x=>x.site===k).length||''}</span></button>`).join('');
