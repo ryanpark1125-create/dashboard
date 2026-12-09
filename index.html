@@ -304,6 +304,65 @@
   .gs-score{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
   @media(max-width:560px){.gs-week{grid-template-columns:1fr;gap:5px}.gs-date{margin-left:0;width:100%}}
 
+  /* GAMSAT question bank */
+  .gq-wrap{max-width:780px}
+  .gq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .gq-head .btn{margin-left:auto}
+  .gq-head .seg{max-width:100%;overflow-x:auto}
+  .gq-head .seg-b{white-space:nowrap;flex:none}
+  .gq-secdesc{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 0 12px}
+  .gq-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .gq-tab{flex:none;display:flex;align-items:center;gap:7px;padding:11px 13px;border:none;background:none;border-bottom:2px solid transparent;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:-1px}
+  .gq-tab:hover{color:var(--ink)}
+  .gq-tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+  .gq-tab .n{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600}
+  .gq-dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .gq-dot.easy{background:var(--green)}.gq-dot.medium{background:var(--accent)}.gq-dot.hard{background:var(--amber)}.gq-dot.very_hard{background:var(--red)}
+  .gq-filter{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .gq-fl{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .gq-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .gq-chips .chip{padding:5px 12px;font-size:12px;box-shadow:none}
+  .gq-left{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+  .gq-link{border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;padding:0}
+  .gq-link:hover{color:var(--ink)}
+  .gq-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:16px}
+  .gq-in{padding:18px 20px 16px}
+  .gq-top{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-size:11.5px;font-weight:700;color:var(--accent)}
+  .gq-top .sp{margin-left:auto;color:var(--muted);font-weight:600;font-size:11px}
+  .gq-stem{font-size:14.5px;line-height:1.65}
+  .gq-opts{display:grid;gap:7px;margin-top:12px}
+  .gq-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 12px;font-size:14px;line-height:1.5;color:var(--ink);transition:.12s}
+  .gq-opt:hover{border-color:var(--accent)}
+  .gq-opt b{flex:none}
+  .gq-opt span{flex:1;min-width:0}
+  .gq-opt i{font-style:normal;font-weight:800}
+  .gq-opt.right{border-color:var(--green);background:var(--green-soft);color:var(--green);font-weight:600}
+  .gq-opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .gq-fb{font-size:12.5px;font-weight:700;margin-top:10px}
+  .gq-fb.ok{color:var(--green)}.gq-fb.no{color:var(--red)}
+  .gq-sol{margin-top:10px;padding:10px 13px;border-left:3px solid var(--green);background:var(--green-soft);border-radius:8px;font-size:13.5px;line-height:1.6}
+  .gq-sol .h{font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-bottom:4px}
+  .gq-sol p:last-child{margin-bottom:0}
+  .gq-show{margin-top:12px;border:none;background:none;padding:0;color:var(--accent);font-size:12.5px;font-weight:700}
+  .gq-rate{padding:12px 20px 14px;background:var(--soft-bg);border-top:1px solid var(--line-soft)}
+  .gq-rate p{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .gq-rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .gq-r{border:1.5px solid var(--line);background:var(--panel);border-radius:11px;padding:8px 4px;font-size:12px;font-weight:700;transition:.12s}
+  .gq-r.easy{color:var(--green)}.gq-r.medium{color:var(--accent)}.gq-r.hard{color:var(--amber)}.gq-r.very_hard{color:var(--red)}
+  .gq-r.easy:hover,.gq-r.easy.on{border-color:var(--green)}.gq-r.medium:hover,.gq-r.medium.on{border-color:var(--accent)}
+  .gq-r.hard:hover,.gq-r.hard.on{border-color:var(--amber)}.gq-r.very_hard:hover,.gq-r.very_hard.on{border-color:var(--red)}
+  .gq-r.easy.on{background:var(--green)}.gq-r.medium.on{background:var(--accent)}.gq-r.hard.on{background:var(--amber)}.gq-r.very_hard.on{background:var(--red)}
+  .gq-r.on{color:#fff}
+  .gq-empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:36px 20px;text-align:center;background:var(--panel)}
+  .gq-empty b{display:block;font-size:14px;margin-bottom:5px}
+  .gq-empty span{font-size:12.5px;color:var(--muted)}
+  #gq-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--panel);border-radius:30px;padding:9px 10px 9px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
+  #gq-toast[hidden]{display:none}
+  #gq-toast button{border:none;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;background:rgba(127,127,127,.35);color:inherit}
+  .gq-optin{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .gq-optin b{width:14px;flex:none}
+  @media(max-width:560px){.gq-in{padding:15px 15px 14px}.gq-rate{padding:12px 15px 14px}.gq-rates{gap:6px}.gq-r{font-size:11.5px}}
+
   /* General to-do list */
   .gen-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
   .gen-add input,.gen-add select{border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--soft-bg);transition:.15s;min-width:0}
@@ -1375,9 +1434,11 @@
     <section class="section" id="sec-gamsat">
       <div class="page-head">
         <div class="ph-left"><div class="ph-ico c-amber"><svg class="ico"><use href="#i-flag"/></svg></div>
-          <div><h2>GAMSAT</h2><div class="sub">Countdown, week-by-week plan, practice tests and notes for the 2027 sitting.</div></div></div>
-        <button class="btn" onclick="openGsTestModal()"><svg class="ico"><use href="#i-plus"/></svg> Log practice test</button>
+          <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, and a question bank for all three sections.</div></div></div>
       </div>
+      <div class="bible-bar"><div class="seg" id="gs-tabs"></div></div>
+      <div id="gs-bank" hidden></div>
+      <div id="gs-plan">
       <div class="card accent-top">
         <div class="gs-count">
           <div><div class="gs-big" id="gs-big"></div><div class="gs-sub" id="gs-sub"></div></div>
@@ -1390,7 +1451,8 @@
         <div id="gs-weeks"></div>
       </div>
       <div class="card" style="margin-top:18px">
-        <h3><span class="hic c-amber"><svg class="ico"><use href="#i-checkcircle"/></svg></span> Practice tests <span class="count" id="gs-test-count" style="margin-left:6px"></span></h3>
+        <h3><span class="hic c-amber"><svg class="ico"><use href="#i-checkcircle"/></svg></span> Practice tests <span class="count" id="gs-test-count" style="margin-left:6px"></span>
+          <button class="btn ghost sm" style="margin-left:auto" onclick="openGsTestModal()">+ Log practice test</button></h3>
         <div class="table-wrap"><div id="gs-tests"></div></div>
       </div>
       <div class="card" style="margin-top:18px">
@@ -1399,6 +1461,7 @@
         <div class="rich"><div class="rich-bar" id="gs-notes-bar"></div>
           <div class="rich-in" id="gs-notes" contenteditable="true" data-ph="Strategy, resources, essay themes, weak topics, registration details…"
             onkeydown="richKey(event,'gs-notes')" onblur="gamsat().notes=richVal('gs-notes');save()"></div></div>
+      </div>
       </div>
     </section>
 
@@ -1914,13 +1977,15 @@
 <!-- MODAL -->
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
 <datalist id="bjj-positions"></datalist>
+<div id="gq-toast" hidden></div>
 
+<script src="gamsat-bank.js"></script>
 <script>
 /* ============ STATE ============ */
 const KEY='dashboard_v1';
 const blank={tasks:[],events:[],uni:[],hours:{done:0,target:0},students:[],admin:[],
   week:{start:'',days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}},delayed:[],finances:[],
-  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:''},chessNotes:'',chessPages:[],chessDocs:{}};
+  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:'',bank:[],ratings:{},hidden:[]},chessNotes:'',chessPages:[],chessDocs:{}};
 let S=load();
 migrateCube();
 let editId=null;
@@ -2906,7 +2971,8 @@ function deleteOmfs(id){if(!confirm('Delete this case from the logbook?'))return
 function gamsat(){
   if(!S.gamsat||typeof S.gamsat!=='object')S.gamsat={};const g=S.gamsat;
   if(typeof g.date!=='string')g.date='';if(!g.weeks||typeof g.weeks!=='object')g.weeks={};
-  if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';return g;
+  if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';
+  if(!Array.isArray(g.bank))g.bank=[];if(!g.ratings||typeof g.ratings!=='object')g.ratings={};if(!Array.isArray(g.hidden))g.hidden=[];return g;
 }
 function setGamsatDate(v){gamsat().date=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';save();}
 function setGamsatWeek(k,v){const g=gamsat();v=String(v||'').trim().slice(0,400);if(v)g.weeks[k]=v;else delete g.weeks[k];save();}
@@ -2943,9 +3009,153 @@ function openGsTestModal(id){
     });
 }
 function deleteGsTest(id){if(!confirm('Delete this practice test?'))return;const g=gamsat();g.tests=g.tests.filter(x=>x.id!==id);save();closeModal();}
+/* ---- Question bank: the same practice stream students use in the CUBE portal ----
+   Unrated questions stream in a shuffled order. Rating one (Easy to Very hard) takes it out of the
+   stream and files it under that tab; rating it again from a tab moves it. */
+const GQ_SECS=[[1,'Section 1','Reasoning in humanities and social sciences'],[2,'Section 2','Written communication'],[3,'Section 3','Reasoning in biological and physical sciences']];
+const GQ_RATES=[['easy','Easy'],['medium','Medium'],['hard','Hard'],['very_hard','Very hard']];
+const GQ_LABEL=Object.fromEntries(GQ_RATES),GQ_PAGE=10;
+const gqSeed=()=>Math.floor(Math.random()*2147483646);
+let gsTab=localStorage.getItem(KEY+'_gsTab')==='bank'?'bank':'plan';
+const gq={sec:3,tab:'practice',topics:[],topicList:[],seed:gqSeed(),shown:GQ_PAGE,open:{},picked:{},toast:null,timer:null};
+function setGsTab(t){gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();}
+function gqAll(){const g=gamsat(),hid=new Set(g.hidden);
+  return (window.GAMSAT_STARTER||[]).filter(q=>!hid.has(q.id)).map(q=>Object.assign({builtin:true},q)).concat(g.bank);}
+// a shuffle that stays fixed until the filters change, so rating one question never reshuffles the rest
+function gqOrder(ids,seed){
+  let x=(seed%2147483646)+1;const rnd=()=>{x=(x*16807)%2147483647;return (x-1)/2147483646;};
+  const a=ids.slice().sort();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  const o={};a.forEach((id,i)=>o[id]=i);return o;
+}
+function gqRestart(){gq.seed=gqSeed();gq.shown=GQ_PAGE;}
+function gqSetSec(n){gq.sec=n;gq.topics=[];gq.tab='practice';gqRestart();renderGqBank();}
+function gqSetTab(t){gq.tab=t;gq.shown=GQ_PAGE;renderGqBank();}
+function gqTopicAt(i){const t=gq.topicList[i];if(t===undefined)return;const k=gq.topics.indexOf(t);if(k>-1)gq.topics.splice(k,1);else gq.topics.push(t);gqRestart();renderGqBank();}
+function gqPick(id,l){gq.picked[id]=l;gq.open[id]=true;renderGqBank();}
+function gqToggle(id){gq.open[id]=!gq.open[id];renderGqBank();}
+function gqMore(){gq.shown+=GQ_PAGE;renderGqBank();}
+function gqRate(id,r){
+  if(!GQ_LABEL[r])return;
+  const g=gamsat(),prev=g.ratings[id]||null;
+  g.ratings[id]={r,at:new Date().toISOString(),n:(prev?prev.n||1:0)+1};
+  delete gq.open[id];delete gq.picked[id];
+  gq.toast={id,r,prev};clearTimeout(gq.timer);gq.timer=setTimeout(()=>{gq.toast=null;renderGqToast();},6000);
+  save();
+}
+function gqUndo(){const t=gq.toast;if(!t)return;const g=gamsat();if(t.prev)g.ratings[t.id]=t.prev;else delete g.ratings[t.id];gq.toast=null;clearTimeout(gq.timer);save();}
+function renderGqToast(){
+  const el=document.getElementById('gq-toast');if(!el)return;
+  const on=!!gq.toast&&gsTab==='bank'&&document.getElementById('sec-gamsat').classList.contains('active');
+  el.hidden=!on;if(on)el.innerHTML=`<span>Moved to <b>${GQ_LABEL[gq.toast.r]}</b></span><button onclick="gqUndo()">Undo</button>`;
+}
+function gqHide(id){if(!confirm('Remove this question from your bank? You can bring removed questions back from the Practice tab.'))return;const g=gamsat();if(!g.hidden.includes(id))g.hidden.push(id);save();}
+function gqRestoreHidden(){gamsat().hidden=[];save();}
+function deleteGq(id){if(!confirm('Delete this question?'))return;const g=gamsat();g.bank=g.bank.filter(x=>x.id!==id);delete g.ratings[id];save();closeModal();}
+function openGqModal(id){
+  editId=id||null;
+  const g=gamsat();
+  const q=id?g.bank.find(x=>x.id===id):{sec:gq.sec,topic:'',type:gq.sec===2?'written':'mcq',stem:'',options:['','','',''],answer:'A',why:''};
+  if(!q)return;
+  const topics=[...new Set(gqAll().map(x=>x.topic).filter(Boolean))].sort();
+  const o=q.options||[];
+  showModal(`<h3>${id?'Edit':'Add'} question</h3>
+    <div class="field two">
+      <div><label>Section</label><select id="m-sec">${GQ_SECS.map(([n,l])=>`<option value="${n}" ${n===q.sec?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div><label>Type</label><select id="m-type" onchange="document.getElementById('m-mcq').hidden=this.value!=='mcq'">
+        <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple choice</option><option value="written" ${q.type==='written'?'selected':''}>Written</option></select></div>
+    </div>
+    <div class="field"><label>Topic</label><input id="m-topic" list="gq-topics" value="${esc(q.topic)}" placeholder="e.g. Chemistry, Poetry, Task A" autocomplete="off">
+      <datalist id="gq-topics">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+    <div class="field"><label>Question</label>${richField('m-stem',q.stem,'The passage or data, then the question. Use Image for graphs and diagrams.')}</div>
+    <div id="m-mcq" ${q.type==='mcq'?'':'hidden'}>
+      <div class="field"><label>Options</label>${[0,1,2,3].map(i=>`<div class="gq-optin"><b>${'ABCD'[i]}</b><input id="m-o${i}" value="${esc(o[i]||'')}" autocomplete="off"></div>`).join('')}</div>
+      <div class="field"><label>Correct answer</label><select id="m-ans">${['A','B','C','D'].map(l=>`<option ${l===q.answer?'selected':''}>${l}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>Solution or approach (optional)</label>${richField('m-why',q.why,'Why the answer is right, or how you would approach it',true)}</div>
+    ${actions(id,'deleteGq')}`,()=>{
+      const stem=richVal('m-stem');if(!hasContent(stem))return document.getElementById('m-stem').focus();
+      const type=val('m-type')==='written'?'written':'mcq';
+      const options=[0,1,2,3].map(i=>val('m-o'+i).trim()),answer=val('m-ans');
+      if(type==='mcq'){
+        if(options.filter(Boolean).length<2)return document.getElementById('m-o0').focus();
+        if(!options['ABCD'.indexOf(answer)])return document.getElementById('m-ans').focus(); // the marked answer must have text
+      }
+      const n={id:id||'u'+uid(),sec:Number(val('m-sec'))||3,topic:val('m-topic').trim().slice(0,80),type,stem,options:type==='mcq'?options:[],answer:type==='mcq'?answer:'',why:richVal('m-why')};
+      if(id)g.bank=g.bank.map(x=>x.id===id?n:x);else g.bank.push(n);
+      if(!id){gq.sec=n.sec;gq.tab='practice';gq.topics=[];}
+      save();closeModal();
+    });
+}
+function gqCard(q,n,cur){
+  const open=!!gq.open[q.id],picked=gq.picked[q.id];
+  const rich=v=>q.builtin?(v||''):richHTML(v||'');
+  const mcq=q.type==='mcq';
+  const opts=mcq?(q.options||[]).map((o,i)=>{
+    if(!o)return '';const l='ABCD'[i];
+    const cls=open&&l===q.answer?'right':open&&picked===l?'wrong':'';
+    return `<button class="gq-opt ${cls}" onclick="gqPick('${q.id}','${l}')"><b>${l}</b><span>${q.builtin?o:esc(o)}</span>${open&&l===q.answer?'<i>✓</i>':''}</button>`;
+  }).join(''):'';
+  const hasWhy=hasContent(q.why);
+  const fb=mcq&&open&&picked?(picked===q.answer?'<div class="gq-fb ok">Correct.</div>':`<div class="gq-fb no">Not quite. The answer is ${q.answer}.</div>`):'';
+  const sol=open&&hasWhy?`<div class="gq-sol rt"><div class="h">${mcq?'Why':'Ways to approach it'}</div>${rich(q.why)}</div>`:'';
+  const canShow=mcq||hasWhy;
+  return `<div class="gq-card"><div class="gq-in">
+      <div class="gq-top"><span>${n}. ${esc(q.topic||'')}</span>
+        <span class="sp">${cur?`Done ${cur.n||1}× · last ${gqAgo(cur.at)}`:''}</span>
+        ${q.builtin?`<button class="gq-link" onclick="gqHide('${q.id}')" title="Remove this question from your bank">Remove</button>`:`<button class="gq-link" onclick="openGqModal('${q.id}')">Edit</button>`}</div>
+      <div class="gq-stem rt">${rich(q.stem)}</div>
+      ${opts?`<div class="gq-opts">${opts}</div>`:''}${fb}${sol}
+      ${canShow?`<button class="gq-show" onclick="gqToggle('${q.id}')">${open?'Hide':'Show'} ${mcq?'solution':'approach'}</button>`:''}
+    </div>
+    <div class="gq-rate"><p>${cur?'How hard was it this time?':'How hard was it?'}</p>
+      <div class="gq-rates">${GQ_RATES.map(([r,l])=>`<button class="gq-r ${r} ${cur&&cur.r===r?'on':''}" onclick="gqRate('${q.id}','${r}')">${l}</button>`).join('')}</div></div>
+  </div>`;
+}
+function gqAgo(iso){const d=Math.floor((Date.now()-new Date(iso).getTime())/86400000);return d<=0?'today':d===1?'yesterday':d+' days ago';}
+function renderGqBank(){
+  const box=document.getElementById('gs-bank');if(!box)return;
+  const g=gamsat(),all=gqAll(),rated=g.ratings;
+  const secQs=all.filter(q=>q.sec===gq.sec);
+  gq.topicList=[...new Set(secQs.map(q=>q.topic).filter(Boolean))].sort();
+  gq.topics=gq.topics.filter(t=>gq.topicList.includes(t));
+  const pool=secQs.filter(q=>!gq.topics.length||gq.topics.includes(q.topic));
+  const order=gqOrder(pool.map(q=>q.id),gq.seed);
+  const stream=pool.filter(q=>!rated[q.id]).sort((a,b)=>order[a.id]-order[b.id]);
+  const inTab=r=>secQs.filter(q=>rated[q.id]&&rated[q.id].r===r).sort((a,b)=>String(rated[b.id].at).localeCompare(String(rated[a.id].at)));
+  const sec=GQ_SECS.find(x=>x[0]===gq.sec);
+  const emptyCard=(t,d)=>`<div class="gq-empty"><b>${t}</b><span>${d}</span></div>`;
+  let body='';
+  if(gq.tab==='practice'){
+    body=`<div class="gq-filter">
+        <div class="gq-fl"><span>Topics</span><span>${gq.topics.length?gq.topics.length+' selected':'all topics'}</span></div>
+        <div class="gq-chips">${gq.topicList.length?gq.topicList.map((t,i)=>`<button class="chip ${gq.topics.includes(t)?'active':''}" onclick="gqTopicAt(${i})">${esc(t)}</button>`).join(''):'<span style="font-size:12px;color:var(--muted)">No questions in this section yet.</span>'}</div>
+        <div class="gq-left"><span>${stream.length} question${stream.length===1?'':'s'} to go${pool.length>stream.length?` · ${pool.length-stream.length} done`:''}</span>
+          ${g.hidden.length?`<button class="gq-link" onclick="gqRestoreHidden()">Bring back ${g.hidden.length} removed question${g.hidden.length===1?'':'s'}</button>`:''}</div>
+      </div>`+
+      (stream.length?stream.slice(0,gq.shown).map((q,i)=>gqCard(q,i+1,null)).join('')+
+          (stream.length>gq.shown?`<button class="btn ghost" style="width:100%;justify-content:center" onclick="gqMore()">Show more (${stream.length-gq.shown} left)</button>`:'')
+        :pool.length?emptyCard('You have done every question here.','Revisit the ones you found hard in the Hard and Very hard tabs, pick other topics, or add more questions.')
+        :emptyCard('No questions here yet','Add your own with “Add question”.'));
+  }else{
+    const ls=inTab(gq.tab);
+    body=ls.length?ls.map((q,i)=>gqCard(q,i+1,rated[q.id])).join('')
+      :emptyCard(`Nothing in ${GQ_LABEL[gq.tab]} yet`,`Questions you rate “${GQ_LABEL[gq.tab]}” in Practice land here, so you can try them again.`);
+  }
+  box.innerHTML=`<div class="gq-wrap">
+    <div class="gq-head"><div class="seg">${GQ_SECS.map(([n,l])=>`<button class="seg-b ${n===gq.sec?'active':''}" onclick="gqSetSec(${n})">${l}<span class="n">${all.filter(q=>q.sec===n).length||''}</span></button>`).join('')}</div>
+      <button class="btn" onclick="openGqModal()"><svg class="ico"><use href="#i-plus"/></svg> Add question</button></div>
+    <div class="gq-secdesc">${sec[2]}</div>
+    <div class="gq-tabs"><button class="gq-tab ${gq.tab==='practice'?'active':''}" onclick="gqSetTab('practice')">Practice<span class="n">${stream.length}</span></button>
+      ${GQ_RATES.map(([r,l])=>`<button class="gq-tab ${gq.tab===r?'active':''}" onclick="gqSetTab('${r}')"><span class="gq-dot ${r}"></span>${l}<span class="n">${inTab(r).length}</span></button>`).join('')}</div>
+    ${body}</div>`;
+  renderGqToast();
+}
 let gsSig='';
 function renderGamsat(){
   const box=document.getElementById('gs-weeks');if(!box)return;
+  document.getElementById('gs-tabs').innerHTML=[['plan','Plan'],['bank','Question bank']].map(([k,l])=>`<button class="seg-b ${gsTab===k?'active':''}" onclick="setGsTab('${k}')">${l}</button>`).join('');
+  document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-bank').hidden=gsTab!=='bank';
+  if(gsTab==='bank')renderGqBank();else renderGqToast();
   const g=gamsat(),cur=mondayStr(new Date());
   // countdown
   const di=document.getElementById('gs-date');if(document.activeElement!==di)di.value=g.date;
