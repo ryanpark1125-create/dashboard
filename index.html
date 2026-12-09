@@ -304,6 +304,14 @@
   .gs-score{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
   @media(max-width:560px){.gs-week{grid-template-columns:1fr;gap:5px}.gs-date{margin-left:0;width:100%}}
 
+  /* GAMSAT section notes */
+  #gs-tabs{max-width:100%;overflow-x:auto}
+  #gs-tabs .seg-b{white-space:nowrap;flex:none}
+  .gsn-h{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:38px 0 0;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:16px}
+  .doc-body.rich-in.page.gsn-crit{min-height:160px}
+  .doc-body.rich-in.page.short{min-height:30vh}
+  #gsn-title{scroll-margin-top:16px}
+
   /* GAMSAT question bank */
   .gq-wrap{max-width:780px}
   .gq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -1454,10 +1462,36 @@
     <section class="section" id="sec-gamsat">
       <div class="page-head">
         <div class="ph-left"><div class="ph-ico c-amber"><svg class="ico"><use href="#i-flag"/></svg></div>
-          <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, and a question bank for all three sections.</div></div></div>
+          <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, a question bank, and notes for each section.</div></div></div>
       </div>
       <div class="bible-bar"><div class="seg" id="gs-tabs"></div></div>
       <div id="gs-bank" hidden></div>
+      <div id="gs-secnotes" hidden>
+        <div class="doc-wrap">
+          <article class="doc-main"><div class="doc-col">
+            <h1 class="doc-title" id="gsn-title"></h1>
+            <div class="doc-meta"><span id="gsn-sub"></span><span class="doc-save" id="gsn-doc-save"></span></div>
+            <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-doc-bar"></div>
+              <div class="rich-in page doc-body" id="gsn-doc" contenteditable="true" data-ph="Start writing. # makes a heading, - a bullet, > a quote."
+                oninput="buildTOC('gsn-doc','gsn-toc');docTouch('gsn-doc')" onkeydown="richKey(event,'gsn-doc')" onblur="docFlush('gsn-doc')"></div></div>
+            <div id="gsn-crit-wrap" hidden>
+              <h2 class="gsn-h" id="gsn-crit-h">Marking criteria</h2>
+              <div class="doc-meta"><span>What Section 2 writing is marked on. Edit it to suit.</span><span class="doc-save" id="gsn-crit-save"></span></div>
+              <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-crit-bar"></div>
+                <div class="rich-in page doc-body gsn-crit" id="gsn-crit" contenteditable="true" data-ph="The criteria your essays are marked on, and your own checklist."
+                  oninput="docTouch('gsn-crit')" onkeydown="richKey(event,'gsn-crit')" onblur="docFlush('gsn-crit')"></div></div>
+            </div>
+          </div></article>
+          <aside class="doc-rail">
+            <div class="doc-box" id="gsn-jump" hidden><div class="doc-box-h">On this page</div>
+              <div class="doc-row" onclick="document.getElementById('gsn-title').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Notes</span></div>
+              <div class="doc-row" onclick="document.getElementById('gsn-crit-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Marking criteria</span></div></div>
+            <div class="doc-box toc-empty"><div class="doc-box-h">Contents</div>
+              <div class="toc bare" id="gsn-toc" style="display:none"></div>
+              <div class="doc-none">Headings you add with #, ## or ### show up here as links.</div></div>
+          </aside>
+        </div>
+      </div>
       <div id="gs-plan">
       <div class="card accent-top">
         <div class="gs-count">
@@ -2005,7 +2039,7 @@
 const KEY='dashboard_v1';
 const blank={tasks:[],events:[],uni:[],hours:{done:0,target:0},students:[],admin:[],
   week:{start:'',days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}},delayed:[],finances:[],
-  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:'',bank:[],ratings:{},hidden:[]},chessNotes:'',chessPages:[],chessDocs:{}};
+  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:'',bank:[],ratings:{},hidden:[],secNotes:{}},chessNotes:'',chessPages:[],chessDocs:{}};
 let S=load();
 migrateCube();
 let editId=null;
@@ -2992,7 +3026,8 @@ function gamsat(){
   if(!S.gamsat||typeof S.gamsat!=='object')S.gamsat={};const g=S.gamsat;
   if(typeof g.date!=='string')g.date='';if(!g.weeks||typeof g.weeks!=='object')g.weeks={};
   if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';
-  if(!Array.isArray(g.bank))g.bank=[];if(!g.ratings||typeof g.ratings!=='object')g.ratings={};if(!Array.isArray(g.hidden))g.hidden=[];return g;
+  if(!Array.isArray(g.bank))g.bank=[];if(!g.ratings||typeof g.ratings!=='object')g.ratings={};if(!Array.isArray(g.hidden))g.hidden=[];
+  if(!g.secNotes||typeof g.secNotes!=='object')g.secNotes={};return g;
 }
 function setGamsatDate(v){gamsat().date=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';save();}
 function setGamsatWeek(k,v){const g=gamsat();v=String(v||'').trim().slice(0,400);if(v)g.weeks[k]=v;else delete g.weeks[k];save();}
@@ -3036,9 +3071,12 @@ const GQ_SECS=[[1,'Section 1','Reasoning in humanities and social sciences'],[2,
 const GQ_RATES=[['easy','Easy'],['medium','Medium'],['hard','Hard'],['very_hard','Very hard']];
 const GQ_LABEL=Object.fromEntries(GQ_RATES),GQ_PAGE=10;
 const gqSeed=()=>Math.floor(Math.random()*2147483646);
-let gsTab=localStorage.getItem(KEY+'_gsTab')==='bank'?'bank':'plan';
+const GS_TABS=[['plan','Plan'],['bank','Question bank'],['s1','Section 1 notes'],['s2','Section 2 notes'],['s3','Section 3 notes']];
+let gsTab=localStorage.getItem(KEY+'_gsTab');if(!GS_TABS.some(t=>t[0]===gsTab))gsTab='plan';
 const gq={sec:3,tab:'practice',topics:[],topicList:[],seed:gqSeed(),shown:GQ_PAGE,open:{},picked:{},toast:null,timer:null};
-function setGsTab(t){gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();}
+function setGsTab(t){if(!GS_TABS.some(x=>x[0]===t))return;
+  if(gsNoteSec&&/^s[123]$/.test(gsTab)){saveGsNote();saveGsCrit();} // keep anything typed in the last second before the page changes
+  gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();window.scrollTo(0,0);}
 function gqAll(){const g=gamsat(),hid=new Set(g.hidden);
   return (window.GAMSAT_STARTER||[]).filter(q=>!hid.has(q.id)).map(q=>Object.assign({builtin:true},q)).concat(g.bank);}
 // a shuffle that stays fixed until the filters change, so rating one question never reshuffles the rest
@@ -3215,12 +3253,49 @@ function renderGqBank(){
     ${body}</div>`;
   renderGqToast();
 }
+/* ---- Section notes: one page each for Sections 1, 2 and 3; Section 2 also carries the marking criteria ---- */
+// A starting summary of the two published criteria for Written Communication; the user edits it freely.
+const GS_CRIT_DEFAULT=`<p>Each piece of writing is assessed on two things.</p>
+<h3>1. Thought and content</h3><p>The quality of what is said.</p><ul><li>What you make of the task and develop from it</li><li>The kinds of thoughts and feelings you offer in response</li></ul>
+<h3>2. Organisation and expression</h3><p>The quality of the structure and the language.</p><ul><li>The shape and form of the piece</li><li>How effective and fluent the language is</li></ul>
+<p>Language is judged by how much it helps the response, not as a separate test of grammar. A prepared essay that does not respond to the comments scores poorly.</p>
+<h3>My checklist</h3><ul><li>Does the essay answer the comments in front of me?</li><li>Is there one clear line of thought from start to finish?</li><li>Have I gone beyond the obvious point?</li></ul>`;
+let gsNoteSec=0; // the section whose notes are in the editor now
+const gsCritNow=()=>{const g=gamsat();return g.s2criteria===undefined?sanitizeHTML(GS_CRIT_DEFAULT).trim():(g.s2criteria||'');};
+function saveGsNote(){
+  const g=gamsat(),n=gsNoteSec;if(!n)return;
+  const v=richVal('gsn-doc'),cur=g.secNotes[n]||'';
+  if(v===cur||(!hasContent(v)&&!cur))return;
+  g.secNotes[n]=hasContent(v)?v:'';save();
+}
+function saveGsCrit(){
+  if(gsNoteSec!==2)return;
+  const v=richVal('gsn-crit');if(v===gsCritNow())return;
+  gamsat().s2criteria=hasContent(v)?v:'';save();
+}
+function renderGsNotes(){
+  const el=document.getElementById('gsn-doc');if(!el)return;
+  const g=gamsat(),n=Number(gsTab.slice(1)),sec=GQ_SECS.find(x=>x[0]===n);if(!sec)return;
+  const switched=gsNoteSec!==n;gsNoteSec=n;
+  document.getElementById('gsn-title').textContent=sec[1]+' notes';
+  if(!document.getElementById('gsn-doc-bar').children.length){richBar('gsn-doc-bar','gsn-doc');richBar('gsn-crit-bar','gsn-crit');}
+  if(switched||document.activeElement!==el)el.innerHTML=richHTML(g.secNotes[n]||'');
+  buildTOC('gsn-doc','gsn-toc');
+  document.getElementById('gsn-sub').textContent=sec[2]+' · '+wordsLabel(wordCount(g.secNotes[n]||''));
+  if(switched){document.getElementById('gsn-doc-save').textContent='';document.getElementById('gsn-crit-save').textContent='';}
+  document.getElementById('gsn-crit-wrap').hidden=n!==2;document.getElementById('gsn-jump').hidden=n!==2;
+  el.classList.toggle('short',n===2); // leave room for the marking criteria below
+  const ce=document.getElementById('gsn-crit');
+  if(n===2&&(switched||document.activeElement!==ce))ce.innerHTML=gsCritNow();
+}
 let gsSig='';
 function renderGamsat(){
   const box=document.getElementById('gs-weeks');if(!box)return;
-  document.getElementById('gs-tabs').innerHTML=[['plan','Plan'],['bank','Question bank']].map(([k,l])=>`<button class="seg-b ${gsTab===k?'active':''}" onclick="setGsTab('${k}')">${l}</button>`).join('');
-  document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-bank').hidden=gsTab!=='bank';
+  document.getElementById('gs-tabs').innerHTML=GS_TABS.map(([k,l])=>`<button class="seg-b ${gsTab===k?'active':''}" onclick="setGsTab('${k}')">${l}</button>`).join('');
+  const notesTab=/^s[123]$/.test(gsTab);
+  document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-bank').hidden=gsTab!=='bank';document.getElementById('gs-secnotes').hidden=!notesTab;
   if(gsTab==='bank')renderGqBank();else renderGqToast();
+  if(notesTab)renderGsNotes();
   const g=gamsat(),cur=mondayStr(new Date());
   // countdown
   const di=document.getElementById('gs-date');if(document.activeElement!==di)di.value=g.date;
@@ -3800,6 +3875,7 @@ function docFlush(fieldId){
   const pending=!!docTimers[fieldId];clearTimeout(docTimers[fieldId]);delete docTimers[fieldId];
   if(fieldId==='bk-ctx')saveBookContext(richVal('bk-ctx'));
   else if(fieldId==='bp-doc')saveBjjDoc();else if(fieldId==='cp-doc')saveChessDoc();else if(fieldId==='chess-doc')saveChess();
+  else if(fieldId==='gsn-doc')saveGsNote();else if(fieldId==='gsn-crit')saveGsCrit();
   else saveBibleDoc(fieldId);
   if(pending)docStatus(fieldId,'Saved ✓',true);
 }
