@@ -3,7 +3,77 @@
  * Every question here was written for this dashboard in the style of the test. None is taken
  * from ACER or any other publisher's material; the two poems are long out of copyright.
  * sec: 1 = humanities and social sciences, 2 = written communication, 3 = sciences.
+ * type: 'mcq' (one question), 'set' (a stimulus with several questions in parts) or 'written'.
  */
+/*
+ * A small graph drawer, so the data sets below carry exact curves that can be read off the grid.
+ * Axes may be linear ({min,max,step,minor}) or logarithmic ({min,max,log:true}); a series is
+ * either a function of x (f) or a list of points (pts) joined by straight lines.
+ */
+function gsChart(o) {
+  const W = 460, H = o.h || 310, L = 58, R = 30, T = 14, B = 52, pw = W - L - R, ph = H - T - B;
+  const lg = v => Math.log10(v);
+  const sc = (a, len) => v => (a.log ? (lg(v) - lg(a.min)) / (lg(a.max) - lg(a.min)) : (v - a.min) / (a.max - a.min)) * len;
+  const fx = sc(o.x, pw), fy = sc(o.y, ph);
+  const X = v => +(L + fx(v)).toFixed(1), Y = v => +(T + ph - fy(v)).toFixed(1);
+  const ticks = a => { const t = []; if (a.log) for (let v = a.min; v <= a.max * 1.0001; v *= 10) t.push(+v.toPrecision(6)); else for (let v = a.min; v <= a.max + 1e-9; v += a.step) t.push(+v.toFixed(6)); return t; };
+  const minors = a => { const t = []; if (a.log) { for (let d = a.min; d < a.max * 0.9999; d *= 10) for (let k = 2; k <= 9; k++) t.push(d * k); } else if (a.minor) for (let v = a.min; v <= a.max + 1e-9; v += a.minor) t.push(v); return t; };
+  const fmt = (a, v) => a.fmt ? a.fmt(v) : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  let g = '';
+  minors(o.x).forEach(v => { g += `<line class="mn" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${T + ph}"/>`; });
+  minors(o.y).forEach(v => { g += `<line class="mn" x1="${L}" y1="${Y(v)}" x2="${L + pw}" y2="${Y(v)}"/>`; });
+  ticks(o.x).forEach(v => { g += `<line class="mj" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${T + ph}"/><text x="${X(v)}" y="${T + ph + 16}" text-anchor="middle">${fmt(o.x, v)}</text>`; });
+  ticks(o.y).forEach(v => { g += `<line class="mj" x1="${L}" y1="${Y(v)}" x2="${L + pw}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(o.y, v)}</text>`; });
+  const id = 'gsc' + (gsChart.n = (gsChart.n || 0) + 1);
+  let lines = '', labels = '';
+  (o.series || []).forEach(se => {
+    let pts = se.pts;
+    if (!pts) {
+      pts = []; const a = se.from ?? o.x.min, b = se.to ?? o.x.max, N = 260;
+      for (let i = 0; i <= N; i++) { const t = i / N; const x = o.x.log ? Math.pow(10, lg(a) + t * (lg(b) - lg(a))) : a + t * (b - a); pts.push([x, se.f(x)]); }
+    }
+    lines += `<polyline class="se${se.dash ? ' ds' : ''}" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`;
+    if (se.label) labels += `<text class="lb" x="${X(se.at[0])}" y="${Y(se.at[1])}" text-anchor="${se.anchor || 'start'}">${se.label}</text>`;
+  });
+  const zero = o.zero ? `<line class="zr" x1="${L}" y1="${Y(0)}" x2="${L + pw}" y2="${Y(0)}"/>` : '';
+  return `<svg class="gs-fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt || 'Graph'}"><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>${g}<rect class="fr" x="${L}" y="${T}" width="${pw}" height="${ph}"/>${zero}<g clip-path="url(#${id})">${lines}</g>${labels}<text class="ax" x="${L + pw / 2}" y="${H - 8}" text-anchor="middle">${o.x.label}</text><text class="ax" transform="translate(14 ${T + ph / 2}) rotate(-90)" text-anchor="middle">${o.y.label}</text></svg>`;
+}
+// pH during the titration of 25 mL of 0.10 M weak acid (pKa 4.8) with 0.10 M NaOH, from the charge balance
+function gsTitration(v) {
+  const Ka = Math.pow(10, -4.8), Kw = 1e-14, ca = 0.1 * 25 / (25 + v), na = 0.1 * v / (25 + v);
+  let lo = 0, hi = 14;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, h = Math.pow(10, -m); if (h + na - Kw / h - ca * Ka / (Ka + h) > 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+const gsPow = v => `10<tspan dy="-5" font-size="8">${Math.round(Math.log10(v))}</tspan>`;
+
+// Four ways of picturing communication, drawn as one figure (used by a Section 1 set)
+const gsModels = (() => {
+  let helix = '';
+  for (let i = 0; i <= 220; i++) { const t = i / 220, r = 14 + 52 * t, a = 2 * Math.PI * 4 * t; helix += (i ? ' ' : '') + (230 + r * Math.cos(a)).toFixed(1) + ',' + (570 - 95 * t + r * 0.22 * Math.sin(a)).toFixed(1); }
+  const box = (x, y, label) => `<rect class="bx" x="${x}" y="${y}" width="100" height="34" rx="4"/><text x="${x + 50}" y="${y + 21}" text-anchor="middle">${label}</text>`;
+  return `<svg class="gs-fig" viewBox="0 0 460 590" role="img" aria-label="Four diagrams of communication, Models I to IV">
+    <defs><marker id="gsar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <text class="lb" x="230" y="16" text-anchor="middle">Model I</text>
+    <text x="230" y="38" text-anchor="middle" font-style="italic">Noise</text><line class="aw" x1="230" y1="42" x2="230" y2="57" marker-end="url(#gsar)"/>
+    ${box(20, 60, 'Sender')}${box(180, 60, 'Message')}${box(340, 60, 'Receiver')}
+    <line class="aw" x1="122" y1="77" x2="177" y2="77" marker-end="url(#gsar)"/><line class="aw" x1="282" y1="77" x2="337" y2="77" marker-end="url(#gsar)"/>
+    <text class="lb" x="230" y="128" text-anchor="middle">Model II</text>
+    ${box(40, 172, 'Sender')}${box(320, 172, 'Receiver')}
+    <path class="aw" d="M90 170 C90 144 370 144 370 169" marker-end="url(#gsar)"/><text x="230" y="146" text-anchor="middle">Message</text>
+    <path class="aw" d="M370 208 C370 234 90 234 90 209" marker-end="url(#gsar)"/><text x="230" y="244" text-anchor="middle">Feedback</text>
+    <text class="lb" x="230" y="274" text-anchor="middle">Model III</text>
+    <circle class="ci" cx="188" cy="337" r="62"/><circle class="ci" cx="272" cy="337" r="62"/>
+    <text x="174" y="333" text-anchor="middle">Experience</text><text x="174" y="347" text-anchor="middle">of A</text>
+    <text x="286" y="333" text-anchor="middle">Experience</text><text x="286" y="347" text-anchor="middle">of B</text>
+    <line class="aw" x1="230" y1="362" x2="230" y2="404"/><text x="230" y="418" text-anchor="middle">Shared meaning</text>
+    <text class="lb" x="230" y="450" text-anchor="middle">Model IV</text>
+    <polyline class="aw" points="${helix}"/>
+    <line class="aw" x1="126" y1="572" x2="126" y2="478" marker-end="url(#gsar)"/><text x="118" y="529" text-anchor="end">Time</text>
+    <text x="312" y="512">Each exchange</text><text x="312" y="526">builds on the last</text>
+  </svg>`;
+})();
+
 window.GAMSAT_STARTER = [
   /* ───────────── Section 1 ───────────── */
   { id: 'gs1-01', sec: 1, topic: 'Poetry', type: 'mcq',
@@ -57,6 +127,69 @@ window.GAMSAT_STARTER = [
     answer: 'A',
     why: `Each saying is true of some tasks: labour that can be shared out is lightened by numbers, while work needing one guiding judgement is harmed by them. Reading them together limits each one. C goes further than the pair supports.` },
 
+  /* ───────────── Section 1: sets (one stimulus, several questions) ───────────── */
+  { id: 'gsv-01', sec: 1, topic: 'Diagrams and models', type: 'set',
+    stem: `<p><i>The following diagrams represent four ways of picturing communication between two people.</i></p>${gsModels}`,
+    parts: [
+      { q: 'Which model most clearly presents the receiver as the passive end point of communication?',
+        options: ['Model I', 'Model II', 'Model III', 'Model IV'], answer: 'A',
+        why: 'In Model I every arrow runs one way and stops at the receiver; nothing comes back. Model II gives the receiver a return arrow, and Models III and IV have no end point at all.' },
+      { q: 'Which model gives the most weight to the way communication develops?',
+        options: ['Model I', 'Model II', 'Model III', 'Model IV'], answer: 'D',
+        why: 'Only Model IV has a dimension of time. The coil widens as it rises, each turn resting on the one below, so an exchange is shown as growing out of earlier ones. The other models show a single exchange or a fixed state.' },
+      { q: 'A message arrives exactly as it was sent, yet is understood differently from the way it was intended. Which model most readily accounts for this?',
+        options: ['Model I', 'Model II', 'Model III', 'Model IV'], answer: 'C',
+        why: 'Model III places meaning in the overlap between two people’s experience. Where their experience differs, the same words can be taken in different ways. Model I can explain a failure only by “noise” altering the message on the way, which the question rules out.' },
+      { q: 'Which element of Model II has no equivalent in Model I?',
+        options: ['Message', 'Feedback', 'Receiver', 'Sender'], answer: 'B',
+        why: 'Sender, message and receiver appear in both. The return path labelled “Feedback” is what Model II adds: the receiver also responds.' },
+    ] },
+  { id: 'gsv-02', sec: 1, topic: 'Prose fiction', type: 'set',
+    stem: `<p>When the valuer came, my mother followed him from room to room with a tray, as though he were a guest who might at any moment want tea. He was a young man with a tablet computer and a habit of saying “lovely” in a tone that committed him to nothing. He said it of the dresser my grandfather had built, and of the clock that had not gone since the flood, and of the piano, which he opened, considered, and closed again without touching a key.</p><p>“People don’t have the room for them now,” he said.</p><p>“No,” said my mother. “People don’t.”</p><p>I waited for her to tell him about the piano: who had carried it up the hill, and what was played on it the night the war ended. She told everyone. She had told the man who came to read the meter. But she only shifted the tray to her other hand and asked whether he would be wanting to see upstairs.</p><p>Afterwards she washed the two cups, though only one had been used, and stood for some time at the window with the tea towel. “He was very thorough,” she said. It was the word she used for doctors who had given her bad news.</p>`,
+    parts: [
+      { q: 'The valuer’s use of the word “lovely” suggests that he is',
+        options: ['moved by the quality of the furniture.', 'being courteous without giving an opinion.', 'quietly mocking the family’s possessions.', 'uncertain how to do his job.'], answer: 'B',
+        why: 'The word is said “in a tone that committed him to nothing” and applied alike to a dresser, a broken clock and a piano he does not try. It is a professional politeness that stands in for a judgement.' },
+      { q: 'The mother’s silence about the history of the piano most strongly suggests that she',
+        options: ['has begun to forget the story.', 'does not want the narrator to hear it again.', 'is ashamed of the condition of the piano.', 'has understood that the story will count for nothing with him.'], answer: 'D',
+        why: 'She tells the story to everyone, even the meter reader, so her silence is a change. It follows his remark that people have no room for pianos, and her flat agreement. She has seen how he measures the piano and keeps back what he would not value.' },
+      { q: '“Afterwards she washed the two cups, though only one had been used” mainly conveys the mother’s',
+        options: ['need to occupy herself after an unsettling visit.', 'suspicion that the valuer was not clean.', 'expectation that another visitor will arrive.', 'pride in keeping an orderly house.'], answer: 'A',
+        why: 'Washing a clean cup has no practical purpose. Together with her standing at the window, it shows someone filling time with a familiar task while she takes in what has happened. The unused cup also recalls the hospitality that was not taken up.' },
+      { q: 'The final sentence implies that the mother regards the valuer’s visit as',
+        options: ['a reassurance that the house has been fairly assessed.', 'a formality of little importance to her.', 'a competent verdict that she must accept but does not welcome.', 'evidence that the valuer cannot be trusted.'], answer: 'C',
+        why: '“Thorough” is her word for doctors who bring bad news: people whose competence she does not question and whose conclusions she dreads. The praise is sincere and is also a way of saying that the news was bad.' },
+    ] },
+  { id: 'gsv-03', sec: 1, topic: 'Poetry', type: 'set',
+    stem: `<blockquote>I met a traveller from an antique land,<br>Who said—“Two vast and trunkless legs of stone<br>Stand in the desert. . . . Near them, on the sand,<br>Half sunk a shattered visage lies, whose frown,<br>And wrinkled lip, and sneer of cold command,<br>Tell that its sculptor well those passions read<br>Which yet survive, stamped on these lifeless things,<br>The hand that mocked them, and the heart that fed;<br>And on the pedestal, these words appear:<br>My name is Ozymandias, King of Kings;<br>Look on my Works, ye Mighty, and despair!<br>Nothing beside remains. Round the decay<br>Of that colossal Wreck, boundless and bare<br>The lone and level sands stretch far away.”</blockquote><p><i>Percy Bysshe Shelley, “Ozymandias”</i></p>`,
+    parts: [
+      { q: 'As Ozymandias intended them, the words “Look on my Works, ye Mighty, and despair!” were meant to make other rulers',
+        options: ['feel that they could never equal him.', 'reflect that all power comes to an end.', 'admire the skill of his sculptor.', 'fear the desert that surrounded his city.'], answer: 'A',
+        why: 'The inscription is a boast addressed to “ye Mighty”: the sight of his works was to show rivals that their own ambitions were hopeless. B is what the words mean to the traveller, which is the opposite of what the king meant.' },
+      { q: 'For a reader of the poem, the same words now suggest chiefly that',
+        options: ['Ozymandias was a just and respected king.', 'the desert is more to be feared than any ruler.', 'even the greatest power does not last.', 'monuments ought to be built of stronger materials.'], answer: 'C',
+        why: '“Nothing beside remains.” The command to look at his works is followed by empty sand, so the cause for despair has become the fate of power itself. The irony depends on the words staying the same while their setting changes.' },
+      { q: '“The hand that mocked them” refers to the hand of',
+        options: ['Ozymandias.', 'the traveller.', 'time.', 'the sculptor.'], answer: 'D',
+        why: 'The sculptor “well those passions read” and stamped them on the stone; it is his hand that copied, and perhaps ridiculed, the king’s expression. “The heart that fed” those passions is the king’s.' },
+      { q: 'Which of the following has lasted best, according to the poem?',
+        options: ['The city that Ozymandias built', 'The sculptor’s record of the king’s character', 'The obedience the king commanded', 'The traveller’s memory of the desert'], answer: 'B',
+        why: 'The king’s passions “yet survive, stamped on these lifeless things”: what remains legible is the frown and sneer the sculptor caught. The works themselves have vanished, so the artist’s observation has outlived the power it depicted.' },
+    ] },
+  { id: 'gsv-04', sec: 1, topic: 'Argument', type: 'set',
+    stem: `<p><b>Comment I</b></p><p>A cafeteria has to put some food at eye level. Since no arrangement is neutral, the designer who places the fruit there is not interfering with anyone’s choice. He is only declining to pretend that he has no influence on it.</p><p><b>Comment II</b></p><p>A government that arranges our choices for our own good has first decided what our good is. The fruit at eye level is harmless. The habit of being steered is not.</p>`,
+    parts: [
+      { q: 'Comment I defends the arranging of choices mainly on the ground that',
+        options: ['people usually choose badly when left alone.', 'fruit is better for people than the alternatives.', 'influence cannot be avoided, so it may as well be exercised deliberately.', 'designers understand people’s interests better than people do.'], answer: 'C',
+        why: 'The argument turns on “no arrangement is neutral”: something must go at eye level, so the only question is whether the influence is acknowledged. The writer makes no claim that people choose badly or that designers know best.' },
+      { q: 'The writer of Comment II objects chiefly to',
+        options: ['the cumulative effect on people of having their choices guided.', 'the expense of redesigning public spaces.', 'the dishonesty of those who design cafeterias.', 'the particular foods that governments favour.'], answer: 'A',
+        why: 'The single case is conceded (“The fruit at eye level is harmless”). The concern is “the habit of being steered”, and behind it the fact that someone else has settled what a person’s good is.' },
+      { q: 'Which of the following statements would both writers be most likely to accept?',
+        options: ['People choose best when nobody has arranged their options.', 'Governments are well placed to judge what is good for citizens.', 'A careful designer can avoid influencing choice.', 'Placing fruit at eye level does little harm in itself.'], answer: 'D',
+        why: 'Comment I treats the placing of fruit as unobjectionable and Comment II calls it harmless. Comment I denies that options can ever be unarranged (A) or that influence can be avoided (C), and Comment II doubts B.' },
+    ] },
+
   /* ───────────── Section 2 ───────────── */
   { id: 'gs2-01', sec: 2, topic: 'Task A: Privacy and surveillance', type: 'written',
     stem: `<p>Consider the following comments and develop a piece of writing in response to one or more of them. Allow 30 minutes.</p><ol><li>A society that watches everyone trusts no one.</li><li>Privacy is what we traded for convenience, and most of us never read the receipt.</li><li>Those with nothing to hide still have something to protect.</li><li>Surveillance makes us safer only in the way a cage makes a bird safer.</li></ol>`,
@@ -82,6 +215,104 @@ window.GAMSAT_STARTER = [
   { id: 'gs2-08', sec: 2, topic: 'Task B: Solitude', type: 'written',
     stem: `<p>Consider the following comments and develop a piece of writing in response to one or more of them. Allow 30 minutes.</p><ol><li>Loneliness is being without company; solitude is being without need of it.</li><li>A person who cannot be alone will never be good company.</li><li>We are most ourselves when nobody is watching, which is why we so rarely find out who that is.</li><li>The crowded room is the loneliest place there is.</li></ol>`,
     why: `<p><b>Ways in.</b> The distinction in comment 1 is the natural spine. Consider what solitude makes possible and what it costs, and whether constant connection has changed either. End on a judgement, not a summary.</p>` },
+
+  /* ───────────── Section 3: data sets (one stimulus, several questions) ───────────── */
+  { id: 'gsu-01', sec: 3, topic: 'Biology', type: 'set',
+    stem: `<p>Many drugs act by binding reversibly to receptor proteins on the surface of cells. In an experiment, a strip of smooth muscle was exposed to increasing concentrations of a drug, P, and the force of its contraction was recorded. The strip contains a fixed number of receptors for P, and the force is proportional to the number of receptors occupied by P.</p><p>The experiment was then repeated with a fixed concentration of a second compound, Q, present throughout. On its own, Q produces no contraction.</p>${gsChart({ alt: 'Force of contraction against concentration of P, alone and with Q', x: { min: 1, max: 100000, log: true, label: 'Concentration of P (nmol L⁻¹)' }, y: { min: 0, max: 100, step: 20, minor: 10, label: 'Force of contraction (mN)' }, series: [{ f: c => 80 * c / (c + 100), label: 'P alone', at: [48, 51], anchor: 'end' }, { f: c => 80 * c / (c + 1000), dash: true, label: 'P with Q', at: [2600, 30] }] })}`,
+    parts: [
+      { q: 'With P alone, what concentration of P produces a force of 60 mN?',
+        options: ['30 nmol L<sup>−1</sup>', '300 nmol L<sup>−1</sup>', '500 nmol L<sup>−1</sup>', '3000 nmol L<sup>−1</sup>'], answer: 'B',
+        why: 'The horizontal axis is logarithmic, so the faint lines between 100 and 1000 mark 200, 300, 400 and so on. The solid curve crosses 60 mN at the second of them, 300 nmol L<sup>−1</sup>. Reading the axis as if it were evenly spaced gives about 500.' },
+      { q: 'Which of the following is the most likely explanation for the upper limit of the force produced?',
+        options: ['P is used up by the muscle at high concentrations.', 'P stops binding to receptors once its concentration passes 10 000 nmol L<sup>−1</sup>.', 'Nearly all of the receptors are occupied by P.', 'The concentration of P around the muscle reached a maximum.'], answer: 'C',
+        why: 'Force is proportional to the number of occupied receptors, and the number of receptors is fixed. Once almost all are occupied, adding P cannot increase the force. The axis shows that the concentration went on rising (D), and nothing suggests that P is consumed or that binding stops.' },
+      { q: 'The results obtained with Q present are best explained if Q',
+        options: ['permanently inactivates a proportion of the receptors.', 'increases the number of receptors on the muscle.', 'reduces the force produced by each occupied receptor.', 'competes with P for the receptors and is displaced when enough P is present.'], answer: 'D',
+        why: 'With Q the same maximum force is reached, but about ten times as much P is needed for any given force. A reversible competitor is overcome by raising the concentration of P. Options A and C would lower the maximum; B would raise it.' },
+      { q: 'Suppose two concentrations of P alone, I (50 nmol L<sup>−1</sup>) and II (2000 nmol L<sup>−1</sup>), were each doubled. Which would increase the force by more than 10 mN?',
+        options: ['I only', 'II only', 'both I and II', 'neither I nor II'], answer: 'A',
+        why: 'From 50 to 100 nmol L<sup>−1</sup> the force rises from about 27 to 40 mN. From 2000 to 4000 it rises from about 76 to 78 mN. A doubling is the same distance along a logarithmic axis wherever it starts, so the change depends on how steep the curve is there.' },
+    ] },
+  { id: 'gsu-02', sec: 3, topic: 'Chemistry', type: 'set',
+    stem: `<p>The solubility of a salt is the greatest mass of it that will dissolve in 100 g of water at a given temperature. If a solution is cooled until it holds more salt than this, the excess crystallises.</p><p>The graph shows the solubility of two salts, X and Y, between 0 °C and 80 °C. Assume that the solubility of each salt is unaffected by the presence of the other.</p>${gsChart({ alt: 'Solubility of salts X and Y against temperature', x: { min: 0, max: 80, step: 10, minor: 5, label: 'Temperature (°C)' }, y: { min: 0, max: 200, step: 20, minor: 10, label: 'Solubility (g per 100 g of water)' }, series: [{ f: t => 20 + t * t / 40, label: 'X', at: [67, 142] , anchor: 'end' }, { f: t => 25 + t / 4, dash: true, label: 'Y', at: [70, 52] }] })}`,
+    parts: [
+      { q: 'A solution containing 110 g of X in 100 g of water at 80 °C is cooled slowly. Crystals first appear at about',
+        options: ['40 °C.', '60 °C.', '70 °C.', '75 °C.'], answer: 'B',
+        why: 'Crystals appear when the solubility falls to the amount dissolved. The curve for X passes through 110 g per 100 g of water at 60 °C.' },
+      { q: 'A saturated solution of X in 200 g of water at 60 °C is cooled to 20 °C. The mass of X that crystallises is',
+        options: ['80 g.', '110 g.', '160 g.', '220 g.'], answer: 'C',
+        why: 'Per 100 g of water, solubility falls from 110 g to 30 g, so 80 g crystallises. With 200 g of water the mass is doubled: 160 g. 80 g overlooks the amount of water and 220 g is the total mass dissolved at the start.' },
+      { q: 'Which statement is supported by the graph?',
+        options: ['Y is more soluble than X at every temperature below 40 °C.', 'The solubility of X rises by the same amount for each 20 °C rise in temperature.', 'Heating from 0 °C to 80 °C doubles the solubility of Y.', 'At 20 °C, saturated solutions of X and Y contain equal masses of dissolved salt in 100 g of water.'], answer: 'D',
+        why: 'The curves cross at 20 °C, where both solubilities are 30 g per 100 g of water. Y is the more soluble only below 20 °C; the curve for X steepens as temperature rises; and Y goes from 25 g to 45 g, which is less than double.' },
+      { q: 'A mixture of 60 g of X and 25 g of Y is dissolved in 100 g of water at 60 °C, and the solution is cooled to 20 °C. The crystals that form consist of',
+        options: ['30 g of X and no Y.', '30 g of X and 5 g of Y.', '60 g of X and 25 g of Y.', '5 g of Y and no X.'], answer: 'A',
+        why: 'At 20 °C the water can hold 30 g of each salt. It holds 60 g of X, so 30 g of X must crystallise; it holds only 25 g of Y, which is below the limit, so all of the Y stays dissolved. This is the basis of purifying a salt by recrystallisation.' },
+    ] },
+  { id: 'gsu-03', sec: 3, topic: 'Biology', type: 'set',
+    stem: `<p>The net uptake of carbon dioxide by a leaf is the carbon dioxide taken up in photosynthesis minus the carbon dioxide released in respiration. A negative value means that the leaf is releasing more carbon dioxide than it takes up.</p><p>The graph shows the net uptake of carbon dioxide by leaves of two plant species, S and T, at different light intensities. Assume that each leaf’s rate of respiration is the same at every light intensity.</p>${gsChart({ alt: 'Net carbon dioxide uptake of leaves S and T against light intensity', zero: true, x: { min: 0, max: 400, step: 100, minor: 20, label: 'Light intensity (μmol photons m⁻² s⁻¹)' }, y: { min: -6, max: 14, step: 2, label: 'Net CO₂ uptake (μmol m⁻² s⁻¹)' }, series: [{ f: i => 24 * i / (i + 200) - 4, label: 'S', at: [300, 11.4], anchor: 'end' }, { f: i => 8 * i / (i + 40) - 1, dash: true, label: 'T', at: [300, 7.1], anchor: 'end' }] })}`,
+    parts: [
+      { q: 'The light intensity at which photosynthesis in leaf S exactly balances its respiration is closest to',
+        options: ['0 μmol photons m<sup>−2</sup> s<sup>−1</sup>.', '40 μmol photons m<sup>−2</sup> s<sup>−1</sup>.', '120 μmol photons m<sup>−2</sup> s<sup>−1</sup>.', '200 μmol photons m<sup>−2</sup> s<sup>−1</sup>.'], answer: 'B',
+        why: 'Photosynthesis balances respiration when net uptake is zero. The curve for S crosses the zero line at the second faint gridline, and those lines are 20 units apart: 40.' },
+      { q: 'At a light intensity of 200 μmol photons m<sup>−2</sup> s<sup>−1</sup>, the rate at which leaf S takes up carbon dioxide in photosynthesis is',
+        options: ['4 μmol m<sup>−2</sup> s<sup>−1</sup>.', '8 μmol m<sup>−2</sup> s<sup>−1</sup>.', '12 μmol m<sup>−2</sup> s<sup>−1</sup>.', '16 μmol m<sup>−2</sup> s<sup>−1</sup>.'], answer: 'C',
+        why: 'In darkness there is no photosynthesis, so the value at zero light gives respiration: 4 μmol m<sup>−2</sup> s<sup>−1</sup> released. At 200 the net uptake is 8, so photosynthesis must be taking up 8 + 4 = 12.' },
+      { q: 'Leaf T has a greater net uptake of carbon dioxide than leaf S',
+        options: ['at every light intensity shown.', 'only in complete darkness.', 'at light intensities above about 120 μmol photons m<sup>−2</sup> s<sup>−1</sup>.', 'at light intensities below about 120 μmol photons m<sup>−2</sup> s<sup>−1</sup>.'], answer: 'D',
+        why: 'The curves cross at about 120. To the left of the crossing the dashed curve (T) lies above the solid one; to the right, S is higher.' },
+      { q: 'Plants of both species are kept for several weeks at a constant light intensity of 20 μmol photons m<sup>−2</sup> s<sup>−1</sup>. Which outcome is most likely?',
+        options: ['Only species T gains carbon; species S gradually uses up its reserves.', 'Only species S gains carbon; species T gradually uses up its reserves.', 'Both species gain carbon, S more quickly than T.', 'Neither species gains carbon.'], answer: 'A',
+        why: 'At 20 the net uptake of T is positive (about +1.7) and that of S is negative (about −1.8). A plant whose leaves lose more carbon dioxide than they take up cannot grow and must draw on stored reserves.' },
+    ] },
+  { id: 'gsu-04', sec: 3, topic: 'Physics', type: 'set',
+    stem: `<p>The loudness of a sound is commonly given as a sound level in decibels (dB). Every tenfold increase in sound intensity (the sound power arriving per square metre) raises the level by 10 dB, and every doubling of intensity raises it by about 3 dB.</p><p>For a small source in the open, sound intensity is inversely proportional to the square of the distance from the source. The graph shows the sound level at different distances from a pump operating in an open field.</p>${gsChart({ alt: 'Sound level against distance from a pump', x: { min: 1, max: 1000, log: true, label: 'Distance from pump (m)' }, y: { min: 30, max: 110, step: 10, label: 'Sound level (dB)' }, series: [{ f: d => 100 - 20 * Math.log10(d) }] })}`,
+    parts: [
+      { q: 'At what distance from the pump is the sound level 70 dB?',
+        options: ['3 m', '30 m', '55 m', '300 m'], answer: 'B',
+        why: '70 dB is reached halfway between the 10 m and 100 m gridlines. On a logarithmic axis the halfway point between 10 and 100 is about 32, not 55: the third faint line after 10 marks 30, and the curve crosses just beyond it.' },
+      { q: 'A person walks from 10 m to 20 m from the pump. The sound level falls by about',
+        options: ['20 dB.', '10 dB.', '6 dB.', '3 dB.'], answer: 'C',
+        why: 'Doubling the distance reduces the intensity to a quarter, which is two halvings, and each halving is about 3 dB. The graph agrees: 80 dB at 10 m and about 74 dB at the first faint line after it, which marks 20 m.' },
+      { q: 'A second, identical pump is started beside the first. The sound level 100 m from the pumps is now about',
+        options: ['63 dB.', '60 dB.', '66 dB.', '120 dB.'], answer: 'A',
+        why: 'Two identical pumps deliver twice the intensity, and doubling the intensity adds about 3 dB to the 60 dB read from the graph. Decibel values of separate sources are not added together.' },
+      { q: 'Ear protection reduces the sound intensity reaching the ear by a factor of 100. What is the closest distance to the pump at which a worker wearing it receives no more than 60 dB?',
+        options: ['1 m', '3 m', '10 m', '100 m'], answer: 'C',
+        why: 'A factor of 100 is two tenfold reductions, or 20 dB. The worker can therefore stand where the level is 80 dB, which the graph shows is 10 m from the pump. Without protection the answer would be 100 m.' },
+    ] },
+  { id: 'gsu-05', sec: 3, topic: 'Chemistry', type: 'set',
+    stem: `<p>A 25.0 mL sample of a 0.10 mol L<sup>−1</sup> solution of a weak acid, HA, was titrated with 0.10 mol L<sup>−1</sup> sodium hydroxide:</p><p style="text-align:center">HA + OH<sup>−</sup> → A<sup>−</sup> + H<sub>2</sub>O</p><p>The equivalence point is reached when the amount of hydroxide added equals the amount of HA originally present. When exactly half of the HA has been converted to A<sup>−</sup>, the pH of the mixture equals the p<i>K</i><sub>a</sub> of HA. The graph shows the pH of the mixture as the sodium hydroxide was added.</p>${gsChart({ alt: 'pH against volume of sodium hydroxide added', x: { min: 0, max: 50, step: 5, minor: 2.5, label: 'Volume of NaOH added (mL)' }, y: { min: 0, max: 14, step: 2, minor: 1, label: 'pH' }, series: [{ f: gsTitration }] })}<p>The table shows the pH range over which each of four indicators changes colour.</p><table><tbody><tr><th>Indicator</th><th>pH range of colour change</th></tr><tr><td>Methyl orange</td><td>3.1 – 4.4</td></tr><tr><td>Methyl red</td><td>4.4 – 6.2</td></tr><tr><td>Phenolphthalein</td><td>8.3 – 10.0</td></tr><tr><td>Alizarin yellow</td><td>10.1 – 12.0</td></tr></tbody></table>`,
+    parts: [
+      { q: 'The p<i>K</i><sub>a</sub> of HA is closest to',
+        options: ['2.9', '3.8', '4.2', '4.8'], answer: 'D',
+        why: 'Equivalence needs 25 mL of sodium hydroxide, so half of the HA has reacted at 12.5 mL, which is the faint line between 10 and 15. The pH there is a little below 5. The starting pH, 2.9, is not the p<i>K</i><sub>a</sub>.' },
+      { q: 'Which indicator would be most suitable for detecting the equivalence point of this titration?',
+        options: ['Methyl orange', 'Methyl red', 'Phenolphthalein', 'Alizarin yellow'], answer: 'C',
+        why: 'At 25 mL the curve is vertical and centred near pH 9. Phenolphthalein changes colour within that steep rise, so it changes on the addition of a single drop. Methyl orange and methyl red would change long before 25 mL, and alizarin yellow only after extra hydroxide has been added.' },
+      { q: 'Before the equivalence point, the pH changes least for each millilitre of sodium hydroxide added between',
+        options: ['0 mL and 5 mL.', '10 mL and 15 mL.', '18 mL and 23 mL.', '20 mL and 25 mL.'], answer: 'B',
+        why: 'The curve is flattest around 12.5 mL, where HA and A<sup>−</sup> are present in similar amounts and the mixture acts as a buffer. It is steeper at the start and much steeper on the approach to 25 mL.' },
+      { q: 'The titration is repeated with 25.0 mL of 0.10 mol L<sup>−1</sup> hydrochloric acid, a strong acid, in place of HA. Which of the following would be the same as in the titration of HA?',
+        options: ['The volume of sodium hydroxide needed to reach the equivalence point', 'The pH before any sodium hydroxide is added', 'The pH after 12.5 mL of sodium hydroxide has been added', 'The pH at the equivalence point'], answer: 'A',
+        why: 'Both samples contain the same amount of acid, 2.5 mmol, and each needs the same amount of hydroxide whatever its strength. A strong acid starts at a lower pH, stays lower until equivalence, and gives a neutral solution at the equivalence point, where the salt of a weak acid is basic.' },
+    ] },
+  { id: 'gsu-06', sec: 3, topic: 'Biology', type: 'set',
+    stem: `<p>Bacteria were added to a flask of sterile nutrient broth, and the number of living cells in each millilitre was measured over the next 24 hours. The vertical axis of the graph is logarithmic: each gridline represents ten times as many cells as the one below it.</p><p>While cells divide at a constant rate, the time taken for their number to double is about 0.3 times the time taken for it to increase tenfold.</p>${gsChart({ alt: 'Number of living cells per millilitre against time, on a logarithmic vertical axis', x: { min: 0, max: 24, step: 2, minor: 1, label: 'Time (hours)' }, y: { min: 1000, max: 1e9, log: true, fmt: gsPow, label: 'Living cells per mL' }, series: [{ pts: [[0, 1e4], [2, 1e4], [10, 1e8], [16, 1e8], [24, 1e6]] }] })}`,
+    parts: [
+      { q: 'The number of living cells per millilitre at 5 hours was closest to',
+        options: ['1.5 × 10<sup>5</sup>', '3 × 10<sup>5</sup>', '5.5 × 10<sup>5</sup>', '5 × 10<sup>6</sup>'], answer: 'B',
+        why: 'At 5 hours the line is halfway between 10<sup>5</sup> and 10<sup>6</sup>. Halfway on a logarithmic axis means 10<sup>5.5</sup>, which is about 3 × 10<sup>5</sup>. 5.5 × 10<sup>5</sup> would be halfway on an evenly spaced axis.' },
+      { q: 'Between 2 and 10 hours, the time taken for the number of cells to double was about',
+        options: ['12 minutes.', '18 minutes.', '36 minutes.', '1 hour.'], answer: 'C',
+        why: 'In that period the number rises tenfold every 2 hours (10<sup>4</sup> at 2 hours, 10<sup>5</sup> at 4 hours, and so on). The doubling time is about 0.3 × 2 hours = 0.6 hours, or 36 minutes.' },
+      { q: 'Which of the following is the most likely explanation for the number of living cells between 10 and 16 hours?',
+        options: ['The cells had not yet begun to divide.', 'All of the cells had died.', 'The cells were dividing faster than at any earlier time.', 'Cells were dying about as fast as new cells were produced, as nutrients ran low.'], answer: 'D',
+        why: 'A constant number of living cells means gains and losses balance. In a closed flask, nutrients are consumed and wastes build up, so division slows until it only replaces the cells that die. If all the cells had died, the count would have fallen, as it begins to do after 16 hours.' },
+      { q: 'A second flask is started with 10<sup>2</sup> cells per millilitre in place of 10<sup>4</sup>. If the delay before division begins and the rate of division are unchanged, the number of cells would reach 10<sup>8</sup> per millilitre after',
+        options: ['12 hours.', '14 hours.', '16 hours.', '18 hours.'], answer: 'B',
+        why: 'Starting a hundredfold lower means two more tenfold increases are needed, and each takes 2 hours. The first flask reached 10<sup>8</sup> at 10 hours, so the second needs 10 + 4 = 14 hours.' },
+    ] },
 
   /* ───────────── Section 3: Chemistry ───────────── */
   { id: 'gs3-c01', sec: 3, topic: 'Chemistry', type: 'mcq',

@@ -359,6 +359,26 @@
   #gq-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--panel);border-radius:30px;padding:9px 10px 9px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
   #gq-toast[hidden]{display:none}
   #gq-toast button{border:none;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;background:rgba(127,127,127,.35);color:inherit}
+  .gs-fig{display:block;width:100%;max-width:500px;height:auto;margin:14px auto;color:var(--ink)}
+  .gs-fig text{font-size:11px;fill:currentColor}
+  .gs-fig .ax{font-size:11.5px;font-weight:600}
+  .gs-fig .lb{font-size:12px;font-weight:800}
+  .gs-fig .mn{stroke:currentColor;stroke-opacity:.09}
+  .gs-fig .mj{stroke:currentColor;stroke-opacity:.24}
+  .gs-fig .fr{fill:none;stroke:currentColor;stroke-opacity:.65;stroke-width:1.2}
+  .gs-fig .zr{stroke:currentColor;stroke-opacity:.75;stroke-width:1.3}
+  .gs-fig .se{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  .gs-fig .se.ds{stroke-dasharray:7 5}
+  .gs-fig .bx{fill:none;stroke:currentColor;stroke-width:1.3}
+  .gs-fig .aw{fill:none;stroke:currentColor;stroke-width:1.3}
+  .gs-fig .ci{fill:currentColor;fill-opacity:.09;stroke:currentColor;stroke-width:1.2}
+  .gq-part{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .gq-pq{font-size:14.5px;line-height:1.6}
+  .gq-pq .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .gq-pe{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .gq-pe-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px}
+  .gq-pe textarea{margin-bottom:8px}
+  .gq-pe select{width:auto}
   .gq-optin{display:flex;align-items:center;gap:9px;margin-bottom:7px}
   .gq-optin b{width:14px;flex:none}
   @media(max-width:560px){.gq-in{padding:15px 15px 14px}.gq-rate{padding:12px 15px 14px}.gq-rates{gap:6px}.gq-r{font-size:11.5px}}
@@ -3031,14 +3051,18 @@ function gqRestart(){gq.seed=gqSeed();gq.shown=GQ_PAGE;}
 function gqSetSec(n){gq.sec=n;gq.topics=[];gq.tab='practice';gqRestart();renderGqBank();}
 function gqSetTab(t){gq.tab=t;gq.shown=GQ_PAGE;renderGqBank();}
 function gqTopicAt(i){const t=gq.topicList[i];if(t===undefined)return;const k=gq.topics.indexOf(t);if(k>-1)gq.topics.splice(k,1);else gq.topics.push(t);gqRestart();renderGqBank();}
-function gqPick(id,l){gq.picked[id]=l;gq.open[id]=true;renderGqBank();}
-function gqToggle(id){gq.open[id]=!gq.open[id];renderGqBank();}
+// answers picked so far are kept by question, or by question and part for a set ("id:2")
+const gqKey=(id,i)=>i===undefined?id:id+':'+i;
+function gqClear(id){delete gq.open[id];Object.keys(gq.picked).forEach(k=>{if(k===id||k.startsWith(id+':'))delete gq.picked[k];});}
+function gqShown(id){return !!gq.open[id]||Object.keys(gq.picked).some(k=>k===id||k.startsWith(id+':'));}
+function gqPick(id,l,i){gq.picked[gqKey(id,i)]=l;renderGqBank();}
+function gqToggle(id){if(gqShown(id))gqClear(id);else gq.open[id]=true;renderGqBank();}
 function gqMore(){gq.shown+=GQ_PAGE;renderGqBank();}
 function gqRate(id,r){
   if(!GQ_LABEL[r])return;
   const g=gamsat(),prev=g.ratings[id]||null;
   g.ratings[id]={r,at:new Date().toISOString(),n:(prev?prev.n||1:0)+1};
-  delete gq.open[id];delete gq.picked[id];
+  gqClear(id);
   gq.toast={id,r,prev};clearTimeout(gq.timer);gq.timer=setTimeout(()=>{gq.toast=null;renderGqToast();},6000);
   save();
 }
@@ -3061,51 +3085,92 @@ function openGqModal(id){
   showModal(`<h3>${id?'Edit':'Add'} question</h3>
     <div class="field two">
       <div><label>Section</label><select id="m-sec">${GQ_SECS.map(([n,l])=>`<option value="${n}" ${n===q.sec?'selected':''}>${l}</option>`).join('')}</select></div>
-      <div><label>Type</label><select id="m-type" onchange="document.getElementById('m-mcq').hidden=this.value!=='mcq'">
-        <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple choice</option><option value="written" ${q.type==='written'?'selected':''}>Written</option></select></div>
+      <div><label>Type</label><select id="m-type" onchange="gqTypeChange(this.value)">
+        <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple choice</option><option value="set" ${q.type==='set'?'selected':''}>Question set</option><option value="written" ${q.type==='written'?'selected':''}>Written</option></select></div>
     </div>
     <div class="field"><label>Topic</label><input id="m-topic" list="gq-topics" value="${esc(q.topic)}" placeholder="e.g. Chemistry, Poetry, Task A" autocomplete="off">
       <datalist id="gq-topics">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-    <div class="field"><label>Question</label>${richField('m-stem',q.stem,'The passage or data, then the question. Use Image for graphs and diagrams.')}</div>
+    <div class="field"><label id="m-stem-l">${q.type==='set'?'Passage, graph or data':'Question'}</label>${richField('m-stem',q.stem,'The passage or data, then the question. Use Image for graphs and diagrams.')}</div>
+    <div id="m-set" ${q.type==='set'?'':'hidden'}>
+      <div class="field"><label>Questions on it</label><div id="m-parts">${(q.type==='set'&&q.parts&&q.parts.length?q.parts:[null]).map((p,i)=>gqPartEd(p,i)).join('')}</div>
+        <button type="button" class="btn ghost sm" onclick="gqPartAdd()">+ Add another question</button></div>
+    </div>
     <div id="m-mcq" ${q.type==='mcq'?'':'hidden'}>
       <div class="field"><label>Options</label>${[0,1,2,3].map(i=>`<div class="gq-optin"><b>${'ABCD'[i]}</b><input id="m-o${i}" value="${esc(o[i]||'')}" autocomplete="off"></div>`).join('')}</div>
       <div class="field"><label>Correct answer</label><select id="m-ans">${['A','B','C','D'].map(l=>`<option ${l===q.answer?'selected':''}>${l}</option>`).join('')}</select></div>
     </div>
-    <div class="field"><label>Solution or approach (optional)</label>${richField('m-why',q.why,'Why the answer is right, or how you would approach it',true)}</div>
+    <div class="field" id="m-why-f" ${q.type==='set'?'hidden':''}><label>Solution or approach (optional)</label>${richField('m-why',q.why,'Why the answer is right, or how you would approach it',true)}</div>
     ${actions(id,'deleteGq')}`,()=>{
       const stem=richVal('m-stem');if(!hasContent(stem))return document.getElementById('m-stem').focus();
-      const type=val('m-type')==='written'?'written':'mcq';
+      const type=['written','set'].includes(val('m-type'))?val('m-type'):'mcq';
       const options=[0,1,2,3].map(i=>val('m-o'+i).trim()),answer=val('m-ans');
+      let parts=[];
+      if(type==='set'){
+        for(const el of document.querySelectorAll('#m-parts .gq-pe')){
+          const pt={q:el.querySelector('.pq').value.trim(),options:[...el.querySelectorAll('.po')].map(x=>x.value.trim()),answer:el.querySelector('.pa').value,why:el.querySelector('.pw').value.trim()};
+          if(!pt.q)return el.querySelector('.pq').focus();
+          if(pt.options.filter(Boolean).length<2)return el.querySelector('.po').focus();
+          if(!pt.options['ABCD'.indexOf(pt.answer)])return el.querySelector('.pa').focus();
+          parts.push(pt);
+        }
+        if(!parts.length)return gqPartAdd();
+      }
       if(type==='mcq'){
         if(options.filter(Boolean).length<2)return document.getElementById('m-o0').focus();
         if(!options['ABCD'.indexOf(answer)])return document.getElementById('m-ans').focus(); // the marked answer must have text
       }
-      const n={id:id||'u'+uid(),sec:Number(val('m-sec'))||3,topic:val('m-topic').trim().slice(0,80),type,stem,options:type==='mcq'?options:[],answer:type==='mcq'?answer:'',why:richVal('m-why')};
+      const n={id:id||'u'+uid(),sec:Number(val('m-sec'))||3,topic:val('m-topic').trim().slice(0,80),type,stem,options:type==='mcq'?options:[],answer:type==='mcq'?answer:'',why:type==='set'?'':richVal('m-why')};
+      if(type==='set')n.parts=parts;
       if(id)g.bank=g.bank.map(x=>x.id===id?n:x);else g.bank.push(n);
       if(!id){gq.sec=n.sec;gq.tab='practice';gq.topics=[];}
       save();closeModal();
     });
 }
+function gqOptions(q,p,i){ // the options, feedback and explanation for one question (p) of q
+  const key=gqKey(q.id,i),picked=gq.picked[key],open=!!gq.open[q.id]||picked!==undefined;
+  const txt=v=>q.builtin?(v||''):esc(v||'').replace(/\n/g,'<br>');
+  const arg=i===undefined?'':','+i;
+  const opts=(p.options||[]).map((o,k)=>{
+    if(!o)return '';const l='ABCD'[k];
+    const cls=open&&l===p.answer?'right':open&&picked===l?'wrong':'';
+    return `<button class="gq-opt ${cls}" onclick="gqPick('${q.id}','${l}'${arg})"><b>${l}</b><span>${q.builtin?o:esc(o)}</span>${open&&l===p.answer?'<i>✓</i>':''}</button>`;
+  }).join('');
+  const fb=open&&picked?(picked===p.answer?'<div class="gq-fb ok">Correct.</div>':`<div class="gq-fb no">Not quite. The answer is ${p.answer}.</div>`):'';
+  const why=i===undefined?(q.builtin?(p.why||''):richHTML(p.why||'')):txt(p.why);
+  const sol=open&&hasContent(p.why)?`<div class="gq-sol rt"><div class="h">Why</div>${why}</div>`:'';
+  return `<div class="gq-opts">${opts}</div>${fb}${sol}`;
+}
+function gqPartEd(p,i){
+  p=p||{};const o=p.options||[];
+  return `<div class="gq-pe"><div class="gq-pe-h"><b>Question ${i+1}</b><button type="button" class="gq-link" onclick="gqPartDel(this)">Remove</button></div>
+    <textarea class="pq" rows="2" placeholder="The question">${esc(p.q||'')}</textarea>
+    ${[0,1,2,3].map(k=>`<div class="gq-optin"><b>${'ABCD'[k]}</b><input class="po" value="${esc(o[k]||'')}" autocomplete="off"></div>`).join('')}
+    <div class="gq-optin"><b style="width:auto">Answer</b><select class="pa">${['A','B','C','D'].map(l=>`<option ${l===p.answer?'selected':''}>${l}</option>`).join('')}</select></div>
+    <textarea class="pw" rows="2" placeholder="Explanation (optional)" style="margin-bottom:0">${esc(p.why||'')}</textarea></div>`;
+}
+function gqPartAdd(){const box=document.getElementById('m-parts');box.insertAdjacentHTML('beforeend',gqPartEd(null,box.children.length));box.lastElementChild.querySelector('.pq').focus();}
+function gqPartDel(btn){const box=document.getElementById('m-parts');if(box.children.length<2)return;btn.closest('.gq-pe').remove();box.querySelectorAll('.gq-pe-h b').forEach((b,i)=>b.textContent='Question '+(i+1));}
+function gqTypeChange(t){
+  document.getElementById('m-mcq').hidden=t!=='mcq';document.getElementById('m-set').hidden=t!=='set';
+  document.getElementById('m-why-f').hidden=t==='set';document.getElementById('m-stem-l').textContent=t==='set'?'Passage, graph or data':'Question';
+}
 function gqCard(q,n,cur){
-  const open=!!gq.open[q.id],picked=gq.picked[q.id];
   const rich=v=>q.builtin?(v||''):richHTML(v||'');
-  const mcq=q.type==='mcq';
-  const opts=mcq?(q.options||[]).map((o,i)=>{
-    if(!o)return '';const l='ABCD'[i];
-    const cls=open&&l===q.answer?'right':open&&picked===l?'wrong':'';
-    return `<button class="gq-opt ${cls}" onclick="gqPick('${q.id}','${l}')"><b>${l}</b><span>${q.builtin?o:esc(o)}</span>${open&&l===q.answer?'<i>✓</i>':''}</button>`;
-  }).join(''):'';
-  const hasWhy=hasContent(q.why);
-  const fb=mcq&&open&&picked?(picked===q.answer?'<div class="gq-fb ok">Correct.</div>':`<div class="gq-fb no">Not quite. The answer is ${q.answer}.</div>`):'';
-  const sol=open&&hasWhy?`<div class="gq-sol rt"><div class="h">${mcq?'Why':'Ways to approach it'}</div>${rich(q.why)}</div>`:'';
-  const canShow=mcq||hasWhy;
+  const set=q.type==='set'&&Array.isArray(q.parts)&&q.parts.length,mcq=q.type==='mcq';
+  const shown=gqShown(q.id);
+  let body='';
+  if(set)body=q.parts.map((p,i)=>`<div class="gq-part"><div class="gq-pq"><span class="k">Question ${i+1} of ${q.parts.length}</span>${q.builtin?p.q:esc(p.q||'').replace(/\n/g,'<br>')}</div>${gqOptions(q,p,i)}</div>`).join('');
+  else if(mcq)body=gqOptions(q,q);
+  else if(gq.open[q.id]&&hasContent(q.why))body=`<div class="gq-sol rt"><div class="h">Ways to approach it</div>${rich(q.why)}</div>`;
+  const canShow=set||mcq||hasContent(q.why);
+  const what=set?'solutions':mcq?'solution':'approach';
   return `<div class="gq-card"><div class="gq-in">
-      <div class="gq-top"><span>${n}. ${esc(q.topic||'')}</span>
+      <div class="gq-top"><span>${n}. ${esc(q.topic||'')}${set?` · ${q.parts.length} questions`:''}</span>
         <span class="sp">${cur?`Done ${cur.n||1}× · last ${gqAgo(cur.at)}`:''}</span>
         ${q.builtin?`<button class="gq-link" onclick="gqHide('${q.id}')" title="Remove this question from your bank">Remove</button>`:`<button class="gq-link" onclick="openGqModal('${q.id}')">Edit</button>`}</div>
       <div class="gq-stem rt">${rich(q.stem)}</div>
-      ${opts?`<div class="gq-opts">${opts}</div>`:''}${fb}${sol}
-      ${canShow?`<button class="gq-show" onclick="gqToggle('${q.id}')">${open?'Hide':'Show'} ${mcq?'solution':'approach'}</button>`:''}
+      ${body}
+      ${canShow?`<button class="gq-show" onclick="gqToggle('${q.id}')">${shown?'Hide':'Show'} ${what}</button>`:''}
     </div>
     <div class="gq-rate"><p>${cur?'How hard was it this time?':'How hard was it?'}</p>
       <div class="gq-rates">${GQ_RATES.map(([r,l])=>`<button class="gq-r ${r} ${cur&&cur.r===r?'on':''}" onclick="gqRate('${q.id}','${r}')">${l}</button>`).join('')}</div></div>
