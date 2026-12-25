@@ -1,9 +1,8 @@
 // Simple offline-first service worker for the Dashboard PWA
-const CACHE = 'dashboard-v44';
+const CACHE = 'dashboard-v45';
 const ASSETS = [
   './',
   './index.html',
-  './gamsat-bank.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

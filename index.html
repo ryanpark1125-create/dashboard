@@ -312,84 +312,47 @@
   .doc-body.rich-in.page.short{min-height:30vh}
   #gsn-title{scroll-margin-top:16px}
 
-  /* GAMSAT question bank */
-  .gq-wrap{max-width:780px}
-  .gq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-  .gq-head .btn{margin-left:auto}
-  .gq-head .seg{max-width:100%;overflow-x:auto}
-  .gq-head .seg-b{white-space:nowrap;flex:none}
-  .gq-secdesc{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 0 12px}
-  .gq-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
-  .gq-tab{flex:none;display:flex;align-items:center;gap:7px;padding:11px 13px;border:none;background:none;border-bottom:2px solid transparent;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:-1px}
-  .gq-tab:hover{color:var(--ink)}
-  .gq-tab.active{color:var(--ink);border-bottom-color:var(--accent)}
-  .gq-tab .n{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600}
-  .gq-dot{width:8px;height:8px;border-radius:50%;flex:none}
-  .gq-dot.easy{background:var(--green)}.gq-dot.medium{background:var(--accent)}.gq-dot.hard{background:var(--amber)}.gq-dot.very_hard{background:var(--red)}
-  .gq-filter{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
-  .gq-fl{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
-  .gq-chips{display:flex;flex-wrap:wrap;gap:7px}
-  .gq-chips .chip{padding:5px 12px;font-size:12px;box-shadow:none}
-  .gq-left{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
-  .gq-link{border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;padding:0}
-  .gq-link:hover{color:var(--ink)}
-  .gq-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:16px}
-  .gq-in{padding:18px 20px 16px}
-  .gq-top{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-size:11.5px;font-weight:700;color:var(--accent)}
-  .gq-top .sp{margin-left:auto;color:var(--muted);font-weight:600;font-size:11px}
-  .gq-stem{font-size:14.5px;line-height:1.65}
-  .gq-opts{display:grid;gap:7px;margin-top:12px}
-  .gq-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 12px;font-size:14px;line-height:1.5;color:var(--ink);transition:.12s}
-  .gq-opt:hover{border-color:var(--accent)}
-  .gq-opt b{flex:none}
-  .gq-opt span{flex:1;min-width:0}
-  .gq-opt i{font-style:normal;font-weight:800}
-  .gq-opt.right{border-color:var(--green);background:var(--green-soft);color:var(--green);font-weight:600}
-  .gq-opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
-  .gq-fb{font-size:12.5px;font-weight:700;margin-top:10px}
-  .gq-fb.ok{color:var(--green)}.gq-fb.no{color:var(--red)}
-  .gq-sol{margin-top:10px;padding:10px 13px;border-left:3px solid var(--green);background:var(--green-soft);border-radius:8px;font-size:13.5px;line-height:1.6}
-  .gq-sol .h{font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-bottom:4px}
-  .gq-sol p:last-child{margin-bottom:0}
-  .gq-show{margin-top:12px;border:none;background:none;padding:0;color:var(--accent);font-size:12.5px;font-weight:700}
-  .gq-rate{padding:12px 20px 14px;background:var(--soft-bg);border-top:1px solid var(--line-soft)}
-  .gq-rate p{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
-  .gq-rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .gq-r{border:1.5px solid var(--line);background:var(--panel);border-radius:11px;padding:8px 4px;font-size:12px;font-weight:700;transition:.12s}
-  .gq-r.easy{color:var(--green)}.gq-r.medium{color:var(--accent)}.gq-r.hard{color:var(--amber)}.gq-r.very_hard{color:var(--red)}
-  .gq-r.easy:hover,.gq-r.easy.on{border-color:var(--green)}.gq-r.medium:hover,.gq-r.medium.on{border-color:var(--accent)}
-  .gq-r.hard:hover,.gq-r.hard.on{border-color:var(--amber)}.gq-r.very_hard:hover,.gq-r.very_hard.on{border-color:var(--red)}
-  .gq-r.easy.on{background:var(--green)}.gq-r.medium.on{background:var(--accent)}.gq-r.hard.on{background:var(--amber)}.gq-r.very_hard.on{background:var(--red)}
-  .gq-r.on{color:#fff}
-  .gq-empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:36px 20px;text-align:center;background:var(--panel)}
-  .gq-empty b{display:block;font-size:14px;margin-bottom:5px}
-  .gq-empty span{font-size:12.5px;color:var(--muted)}
-  #gq-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--panel);border-radius:30px;padding:9px 10px 9px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
-  #gq-toast[hidden]{display:none}
-  #gq-toast button{border:none;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;background:rgba(127,127,127,.35);color:inherit}
-  .gs-fig{display:block;width:100%;max-width:500px;height:auto;margin:14px auto;color:var(--ink)}
-  .gs-fig text{font-size:11px;fill:currentColor}
-  .gs-fig .ax{font-size:11.5px;font-weight:600}
-  .gs-fig .lb{font-size:12px;font-weight:800}
-  .gs-fig .mn{stroke:currentColor;stroke-opacity:.09}
-  .gs-fig .mj{stroke:currentColor;stroke-opacity:.24}
-  .gs-fig .fr{fill:none;stroke:currentColor;stroke-opacity:.65;stroke-width:1.2}
-  .gs-fig .zr{stroke:currentColor;stroke-opacity:.75;stroke-width:1.3}
-  .gs-fig .se{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
-  .gs-fig .se.ds{stroke-dasharray:7 5}
-  .gs-fig .bx{fill:none;stroke:currentColor;stroke-width:1.3}
-  .gs-fig .aw{fill:none;stroke:currentColor;stroke-width:1.3}
-  .gs-fig .ci{fill:currentColor;fill-opacity:.09;stroke:currentColor;stroke-width:1.2}
-  .gq-part{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
-  .gq-pq{font-size:14.5px;line-height:1.6}
-  .gq-pq .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-  .gq-pe{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-  .gq-pe-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px}
-  .gq-pe textarea{margin-bottom:8px}
-  .gq-pe select{width:auto}
-  .gq-optin{display:flex;align-items:center;gap:9px;margin-bottom:7px}
-  .gq-optin b{width:14px;flex:none}
-  @media(max-width:560px){.gq-in{padding:15px 15px 14px}.gq-rate{padding:12px 15px 14px}.gq-rates{gap:6px}.gq-r{font-size:11.5px}}
+  /* GAMSAT flashcards */
+  .fc-wrap{max-width:760px}
+  .fc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .fc-head .sp{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+  .fc-decks{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+  .fc-deck{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 54px 76px;gap:8px;align-items:center;padding:13px 18px;border-top:1px solid var(--line-soft)}
+  .fc-deck:first-child{border-top:none}
+  .fc-deck.hd{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:11px;padding-bottom:9px}
+  .fc-deck .nm{font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fc-deck .nm small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+  .fc-deck .c{text-align:center;font-family:var(--mono);font-weight:700;font-size:13px}
+  .fc-deck .btn{justify-content:center}
+  .fc-new{color:var(--accent)}.fc-learn{color:var(--red)}.fc-due{color:var(--green)}
+  .fc-deck .c.z{color:var(--line)}
+  .fc-link{border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;padding:0}
+  .fc-link:hover{color:var(--ink)}
+  .fc-bar{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12.5px;font-weight:700}
+  .fc-bar .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fc-bar .cnt{margin-left:auto;font-family:var(--mono);display:flex;gap:12px}
+  .fc-bar .cnt .on{text-decoration:underline;text-underline-offset:4px}
+  .fc-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:38px 30px;min-height:240px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:19px;line-height:1.6}
+  .fc-card .rt{text-align:center}
+  .fc-card .rt ul,.fc-card .rt ol{display:inline-block;text-align:left}
+  .fc-card hr{border:none;border-top:1px solid var(--line);margin:22px 0;width:100%}
+  .fc-card .ex{font-size:14.5px;color:var(--muted);line-height:1.6}
+  .fc-blank{color:var(--accent);font-weight:800}
+  .fc-ans{color:var(--accent);font-weight:800}
+  .fc-acts{display:grid;gap:8px;margin-top:14px}
+  .fc-acts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fc-rate{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 4px 8px;font-size:13px;font-weight:700;transition:.12s;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .fc-rate small{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--muted)}
+  .fc-rate.r1{color:var(--red)}.fc-rate.r2{color:var(--amber)}.fc-rate.r3{color:var(--green)}.fc-rate.r4{color:var(--accent)}
+  .fc-rate.r1:hover{border-color:var(--red)}.fc-rate.r2:hover{border-color:var(--amber)}.fc-rate.r3:hover{border-color:var(--green)}.fc-rate.r4:hover{border-color:var(--accent)}
+  .fc-show{width:100%;justify-content:center;padding:13px}
+  .fc-keys{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
+  .fc-done{border:1.5px dashed var(--line);border-radius:var(--radius);padding:44px 20px;text-align:center;background:var(--panel)}
+  .fc-done b{display:block;font-size:16px;margin-bottom:6px}
+  .fc-done span{font-size:13px;color:var(--muted)}
+  .fc-prev{max-width:0;width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fc-clozebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:var(--muted)}
+  @media(max-width:560px){.fc-card{padding:28px 18px;font-size:17px;min-height:200px}.fc-deck{grid-template-columns:minmax(0,1fr) 34px 34px 34px 64px;gap:6px;padding:12px 13px}.fc-rate{font-size:12px}}
 
   /* General to-do list */
   .gen-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
@@ -1462,10 +1425,10 @@
     <section class="section" id="sec-gamsat">
       <div class="page-head">
         <div class="ph-left"><div class="ph-ico c-amber"><svg class="ico"><use href="#i-flag"/></svg></div>
-          <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, a question bank, and notes for each section.</div></div></div>
+          <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, flashcards, and notes for each section.</div></div></div>
       </div>
       <div class="bible-bar"><div class="seg" id="gs-tabs"></div></div>
-      <div id="gs-bank" hidden></div>
+      <div id="gs-cards" hidden></div>
       <div id="gs-secnotes" hidden>
         <div class="doc-wrap">
           <article class="doc-main"><div class="doc-col">
@@ -2031,15 +1994,13 @@
 <!-- MODAL -->
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
 <datalist id="bjj-positions"></datalist>
-<div id="gq-toast" hidden></div>
 
-<script src="gamsat-bank.js"></script>
 <script>
 /* ============ STATE ============ */
 const KEY='dashboard_v1';
 const blank={tasks:[],events:[],uni:[],hours:{done:0,target:0},students:[],admin:[],
   week:{start:'',days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}},delayed:[],finances:[],
-  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:'',bank:[],ratings:{},hidden:[],secNotes:{}},chessNotes:'',chessPages:[],chessDocs:{}};
+  recurring:[],startBalance:0,fixedBlocks:[],patients:{},patientLogs:[],bjjLogs:[],bjjPoints:[],bjjEscapes:[],bjjPositions:[],bibleNotes:[],bibleContext:{},bibleDocs:{},theologyTopics:[],bibleSubs:[],taskNotes:'',buyList:[],gymLogs:[],dietLogs:[],dietTargets:{},dietNotes:'',dietIngredients:[],dietFoodLib:[],bjjPages:[],bjjDocs:{},uniNotes:{pages:[],docs:{}},mail:{clientId:'',profile:'',email:''},omfsLogs:[],omfsRefs:[],gamsat:{date:'',weeks:{},tests:[],notes:'',secNotes:{}},chessNotes:'',chessPages:[],chessDocs:{}};
 let S=load();
 migrateCube();
 let editId=null;
@@ -3026,7 +2987,6 @@ function gamsat(){
   if(!S.gamsat||typeof S.gamsat!=='object')S.gamsat={};const g=S.gamsat;
   if(typeof g.date!=='string')g.date='';if(!g.weeks||typeof g.weeks!=='object')g.weeks={};
   if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';
-  if(!Array.isArray(g.bank))g.bank=[];if(!g.ratings||typeof g.ratings!=='object')g.ratings={};if(!Array.isArray(g.hidden))g.hidden=[];
   if(!g.secNotes||typeof g.secNotes!=='object')g.secNotes={};return g;
 }
 function setGamsatDate(v){gamsat().date=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';save();}
@@ -3064,195 +3024,225 @@ function openGsTestModal(id){
     });
 }
 function deleteGsTest(id){if(!confirm('Delete this practice test?'))return;const g=gamsat();g.tests=g.tests.filter(x=>x.id!==id);save();closeModal();}
-/* ---- Question bank: the same practice stream students use in the CUBE portal ----
-   Unrated questions stream in a shuffled order. Rating one (Easy to Very hard) takes it out of the
-   stream and files it under that tab; rating it again from a tab moves it. */
-const GQ_SECS=[[1,'Section 1','Reasoning in humanities and social sciences'],[2,'Section 2','Written communication'],[3,'Section 3','Reasoning in biological and physical sciences']];
-const GQ_RATES=[['easy','Easy'],['medium','Medium'],['hard','Hard'],['very_hard','Very hard']];
-const GQ_LABEL=Object.fromEntries(GQ_RATES),GQ_PAGE=10;
-const gqSeed=()=>Math.floor(Math.random()*2147483646);
-const GS_TABS=[['plan','Plan'],['bank','Question bank'],['s1','Section 1 notes'],['s2','Section 2 notes'],['s3','Section 3 notes']];
+/* ---- Flashcards: spaced repetition in the style of Anki ----
+   A note is either basic (front and back) or cloze (text with {{c1::hidden words}}); every cloze number
+   is its own card. New cards go through short learning steps, then come back after growing intervals. */
+const GS_SECS=[[1,'Section 1','Reasoning in humanities and social sciences'],[2,'Section 2','Written communication'],[3,'Section 3','Reasoning in biological and physical sciences']];
+const GS_TABS=[['plan','Plan'],['cards','Flashcards'],['s1','Section 1 notes'],['s2','Section 2 notes'],['s3','Section 3 notes']];
 let gsTab=localStorage.getItem(KEY+'_gsTab');if(!GS_TABS.some(t=>t[0]===gsTab))gsTab='plan';
-const gq={sec:3,tab:'practice',topics:[],topicList:[],seed:gqSeed(),shown:GQ_PAGE,open:{},picked:{},toast:null,timer:null};
 function setGsTab(t){if(!GS_TABS.some(x=>x[0]===t))return;
   if(gsNoteSec&&/^s[123]$/.test(gsTab)){saveGsNote();saveGsCrit();} // keep anything typed in the last second before the page changes
   gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();window.scrollTo(0,0);}
-function gqAll(){const g=gamsat(),hid=new Set(g.hidden);
-  return (window.GAMSAT_STARTER||[]).filter(q=>!hid.has(q.id)).map(q=>Object.assign({builtin:true},q)).concat(g.bank);}
-// a shuffle that stays fixed until the filters change, so rating one question never reshuffles the rest
-function gqOrder(ids,seed){
-  let x=(seed%2147483646)+1;const rnd=()=>{x=(x*16807)%2147483647;return (x-1)/2147483646;};
-  const a=ids.slice().sort();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  const o={};a.forEach((id,i)=>o[id]=i);return o;
+const FC_NEW_PER_DAY=20,FC_STEPS=[1,10]; // learning steps, in minutes
+const FC_RE=/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
+// starter cards, added once; after that they are ordinary cards the user can edit or delete
+const FC_SEED=[
+  {id:'seed-homophone',deck:'Section 1',type:'cloze',
+    text:'{{c1::Homophones}} are words that {{c2::sound the same}} but have different meanings, whether or not they are spelled the same.\n\nExample: {{c3::flour / flower::an example pair}}',
+    extra:'Greek homos "same" + phone "sound".\nMore examples: knight / night, pair / pear, their / there.'},
+  {id:'seed-homograph',deck:'Section 1',type:'cloze',
+    text:'{{c1::Homographs}} are words that are {{c2::spelled the same}} but have different meanings, whether or not they sound the same.\n\nExample: {{c3::lead (to guide) / lead (the metal)::an example pair}}',
+    extra:'Greek homos "same" + graphein "to write".\nMore examples: bat (the animal) / bat (for cricket), tear (to rip) / tear (from the eye).'},
+  {id:'seed-homonym',deck:'Section 1',type:'cloze',
+    text:'{{c1::Homonyms}}, in the strict sense, are words that are {{c2::both spelled and pronounced the same}} but have different meanings.\n\nExample: {{c3::bank (of a river) / bank (for money)::an example pair}}',
+    extra:'Greek homos "same" + onyma "name".\nA homonym is both a homograph and a homophone. Loosely, the word is also used for anything that is either one.\nMore examples: bark (of a tree) / bark (of a dog), fair (just) / fair (a show).'},
+  {id:'seed-heteronym',deck:'Section 1',type:'cloze',
+    text:'{{c1::Heteronyms}} are words that are {{c2::spelled the same but pronounced differently}}, with different meanings.\n\nExample: {{c3::tear (to rip) / tear (from the eye)::an example pair}}',
+    extra:'Greek heteros "different" + onyma "name".\nA heteronym is a homograph that is not a homophone.\nMore examples: wind (moving air) / wind (to turn), minute (sixty seconds) / minute (tiny), desert (dry land) / desert (to abandon).'},
+];
+function fc(){
+  const g=gamsat();if(!g.fc||typeof g.fc!=='object')g.fc={};const f=g.fc;
+  if(!Array.isArray(f.notes))f.notes=[];if(!f.sched||typeof f.sched!=='object')f.sched={};
+  if(!f.day||typeof f.day!=='object')f.day={date:'',n:0};
+  if(!f.seed){f.seed=1;FC_SEED.forEach(n=>{if(!f.notes.some(x=>x.id===n.id))f.notes.push(Object.assign({},n));});}
+  return f;
 }
-function gqRestart(){gq.seed=gqSeed();gq.shown=GQ_PAGE;}
-function gqSetSec(n){gq.sec=n;gq.topics=[];gq.tab='practice';gqRestart();renderGqBank();}
-function gqSetTab(t){gq.tab=t;gq.shown=GQ_PAGE;renderGqBank();}
-function gqTopicAt(i){const t=gq.topicList[i];if(t===undefined)return;const k=gq.topics.indexOf(t);if(k>-1)gq.topics.splice(k,1);else gq.topics.push(t);gqRestart();renderGqBank();}
-// answers picked so far are kept by question, or by question and part for a set ("id:2")
-const gqKey=(id,i)=>i===undefined?id:id+':'+i;
-function gqClear(id){delete gq.open[id];Object.keys(gq.picked).forEach(k=>{if(k===id||k.startsWith(id+':'))delete gq.picked[k];});}
-function gqShown(id){return !!gq.open[id]||Object.keys(gq.picked).some(k=>k===id||k.startsWith(id+':'));}
-function gqPick(id,l,i){gq.picked[gqKey(id,i)]=l;renderGqBank();}
-function gqToggle(id){if(gqShown(id))gqClear(id);else gq.open[id]=true;renderGqBank();}
-function gqMore(){gq.shown+=GQ_PAGE;renderGqBank();}
-function gqRate(id,r){
-  if(!GQ_LABEL[r])return;
-  const g=gamsat(),prev=g.ratings[id]||null;
-  g.ratings[id]={r,at:new Date().toISOString(),n:(prev?prev.n||1:0)+1};
-  gqClear(id);
-  gq.toast={id,r,prev};clearTimeout(gq.timer);gq.timer=setTimeout(()=>{gq.toast=null;renderGqToast();},6000);
-  save();
+const fcUi={view:'decks',deck:'',cur:null,shown:false,q:''}; // deck '' = all decks
+function fcClozeNums(text){const set=new Set();String(text||'').replace(FC_RE,(m,n)=>{set.add(Number(n));return m;});return [...set].sort((a,b)=>a-b);}
+function fcNoteKeys(nt){return nt.type==='cloze'?fcClozeNums(nt.text).map(n=>nt.id+':'+n):[nt.id];}
+function fcCards(deck){ // every card of a deck, or of all decks
+  const out=[];
+  fc().notes.forEach((nt,i)=>{if(deck&&(nt.deck||'Default')!==deck)return;
+    if(nt.type==='cloze')fcClozeNums(nt.text).forEach(n=>out.push({key:nt.id+':'+n,note:nt,n,i}));else out.push({key:nt.id,note:nt,n:0,i});});
+  return out;
 }
-function gqUndo(){const t=gq.toast;if(!t)return;const g=gamsat();if(t.prev)g.ratings[t.id]=t.prev;else delete g.ratings[t.id];gq.toast=null;clearTimeout(gq.timer);save();}
-function renderGqToast(){
-  const el=document.getElementById('gq-toast');if(!el)return;
-  const on=!!gq.toast&&gsTab==='bank'&&document.getElementById('sec-gamsat').classList.contains('active');
-  el.hidden=!on;if(on)el.innerHTML=`<span>Moved to <b>${GQ_LABEL[gq.toast.r]}</b></span><button onclick="gqUndo()">Undo</button>`;
+const fcDecks=()=>[...new Set(fc().notes.map(n=>n.deck||'Default'))].sort((a,b)=>a.localeCompare(b));
+function fcNewLeft(){const d=fc().day;return Math.max(0,FC_NEW_PER_DAY-(d.date===todayStr()?(d.n||0):0));}
+function fcCounts(deck){
+  const sc=fc().sched,today=todayStr();let nw=0,learn=0,due=0,total=0;
+  fcCards(deck).forEach(c=>{total++;const x=sc[c.key];if(!x)nw++;else if(x.s==='l')learn++;else if(x.d<=today)due++;});
+  return {new:Math.min(nw,fcNewLeft()),learn,due,total};
 }
-function gqHide(id){if(!confirm('Remove this question from your bank? You can bring removed questions back from the Practice tab.'))return;const g=gamsat();if(!g.hidden.includes(id))g.hidden.push(id);save();}
-function gqRestoreHidden(){gamsat().hidden=[];save();}
-function deleteGq(id){if(!confirm('Delete this question?'))return;const g=gamsat();g.bank=g.bank.filter(x=>x.id!==id);delete g.ratings[id];save();closeModal();}
-function openGqModal(id){
-  editId=id||null;
-  const g=gamsat();
-  const q=id?g.bank.find(x=>x.id===id):{sec:gq.sec,topic:'',type:gq.sec===2?'written':'mcq',stem:'',options:['','','',''],answer:'A',why:''};
-  if(!q)return;
-  const topics=[...new Set(gqAll().map(x=>x.topic).filter(Boolean))].sort();
-  const o=q.options||[];
-  showModal(`<h3>${id?'Edit':'Add'} question</h3>
-    <div class="field two">
-      <div><label>Section</label><select id="m-sec">${GQ_SECS.map(([n,l])=>`<option value="${n}" ${n===q.sec?'selected':''}>${l}</option>`).join('')}</select></div>
-      <div><label>Type</label><select id="m-type" onchange="gqTypeChange(this.value)">
-        <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple choice</option><option value="set" ${q.type==='set'?'selected':''}>Question set</option><option value="written" ${q.type==='written'?'selected':''}>Written</option></select></div>
-    </div>
-    <div class="field"><label>Topic</label><input id="m-topic" list="gq-topics" value="${esc(q.topic)}" placeholder="e.g. Chemistry, Poetry, Task A" autocomplete="off">
-      <datalist id="gq-topics">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-    <div class="field"><label id="m-stem-l">${q.type==='set'?'Passage, graph or data':'Question'}</label>${richField('m-stem',q.stem,'The passage or data, then the question. Use Image for graphs and diagrams.')}</div>
-    <div id="m-set" ${q.type==='set'?'':'hidden'}>
-      <div class="field"><label>Questions on it</label><div id="m-parts">${(q.type==='set'&&q.parts&&q.parts.length?q.parts:[null]).map((p,i)=>gqPartEd(p,i)).join('')}</div>
-        <button type="button" class="btn ghost sm" onclick="gqPartAdd()">+ Add another question</button></div>
-    </div>
-    <div id="m-mcq" ${q.type==='mcq'?'':'hidden'}>
-      <div class="field"><label>Options</label>${[0,1,2,3].map(i=>`<div class="gq-optin"><b>${'ABCD'[i]}</b><input id="m-o${i}" value="${esc(o[i]||'')}" autocomplete="off"></div>`).join('')}</div>
-      <div class="field"><label>Correct answer</label><select id="m-ans">${['A','B','C','D'].map(l=>`<option ${l===q.answer?'selected':''}>${l}</option>`).join('')}</select></div>
-    </div>
-    <div class="field" id="m-why-f" ${q.type==='set'?'hidden':''}><label>Solution or approach (optional)</label>${richField('m-why',q.why,'Why the answer is right, or how you would approach it',true)}</div>
-    ${actions(id,'deleteGq')}`,()=>{
-      const stem=richVal('m-stem');if(!hasContent(stem))return document.getElementById('m-stem').focus();
-      const type=['written','set'].includes(val('m-type'))?val('m-type'):'mcq';
-      const options=[0,1,2,3].map(i=>val('m-o'+i).trim()),answer=val('m-ans');
-      let parts=[];
-      if(type==='set'){
-        for(const el of document.querySelectorAll('#m-parts .gq-pe')){
-          const pt={q:el.querySelector('.pq').value.trim(),options:[...el.querySelectorAll('.po')].map(x=>x.value.trim()),answer:el.querySelector('.pa').value,why:el.querySelector('.pw').value.trim()};
-          if(!pt.q)return el.querySelector('.pq').focus();
-          if(pt.options.filter(Boolean).length<2)return el.querySelector('.po').focus();
-          if(!pt.options['ABCD'.indexOf(pt.answer)])return el.querySelector('.pa').focus();
-          parts.push(pt);
-        }
-        if(!parts.length)return gqPartAdd();
-      }
-      if(type==='mcq'){
-        if(options.filter(Boolean).length<2)return document.getElementById('m-o0').focus();
-        if(!options['ABCD'.indexOf(answer)])return document.getElementById('m-ans').focus(); // the marked answer must have text
-      }
-      const n={id:id||'u'+uid(),sec:Number(val('m-sec'))||3,topic:val('m-topic').trim().slice(0,80),type,stem,options:type==='mcq'?options:[],answer:type==='mcq'?answer:'',why:type==='set'?'':richVal('m-why')};
-      if(type==='set')n.parts=parts;
-      if(id)g.bank=g.bank.map(x=>x.id===id?n:x);else g.bank.push(n);
-      if(!id){gq.sec=n.sec;gq.tab='practice';gq.topics=[];}
-      save();closeModal();
-    });
+function fcNext(deck){
+  const sc=fc().sched,now=Date.now(),today=todayStr(),cards=fcCards(deck);
+  const learn=cards.filter(c=>sc[c.key]&&sc[c.key].s==='l').sort((a,b)=>sc[a.key].d-sc[b.key].d);
+  if(learn.length&&sc[learn[0].key].d<=now)return learn[0];
+  const rev=cards.filter(c=>sc[c.key]&&sc[c.key].s==='r'&&sc[c.key].d<=today).sort((a,b)=>String(sc[a.key].d).localeCompare(String(sc[b.key].d))||a.i-b.i);
+  if(rev.length)return rev[0];
+  // new cards: all the first gaps before the second ones, so two cards from one note are kept apart
+  if(fcNewLeft()>0){const nw=cards.filter(c=>!sc[c.key]).sort((a,b)=>a.n-b.n||a.i-b.i)[0];if(nw)return nw;}
+  return learn[0]||null; // only cards still in their learning steps are left: bring the next one forward
 }
-function gqOptions(q,p,i){ // the options, feedback and explanation for one question (p) of q
-  const key=gqKey(q.id,i),picked=gq.picked[key],open=!!gq.open[q.id]||picked!==undefined;
-  const txt=v=>q.builtin?(v||''):esc(v||'').replace(/\n/g,'<br>');
-  const arg=i===undefined?'':','+i;
-  const opts=(p.options||[]).map((o,k)=>{
-    if(!o)return '';const l='ABCD'[k];
-    const cls=open&&l===p.answer?'right':open&&picked===l?'wrong':'';
-    return `<button class="gq-opt ${cls}" onclick="gqPick('${q.id}','${l}'${arg})"><b>${l}</b><span>${q.builtin?o:esc(o)}</span>${open&&l===p.answer?'<i>✓</i>':''}</button>`;
-  }).join('');
-  const fb=open&&picked?(picked===p.answer?'<div class="gq-fb ok">Correct.</div>':`<div class="gq-fb no">Not quite. The answer is ${p.answer}.</div>`):'';
-  const why=i===undefined?(q.builtin?(p.why||''):richHTML(p.why||'')):txt(p.why);
-  const sol=open&&hasContent(p.why)?`<div class="gq-sol rt"><div class="h">Why</div>${why}</div>`:'';
-  return `<div class="gq-opts">${opts}</div>${fb}${sol}`;
-}
-function gqPartEd(p,i){
-  p=p||{};const o=p.options||[];
-  return `<div class="gq-pe"><div class="gq-pe-h"><b>Question ${i+1}</b><button type="button" class="gq-link" onclick="gqPartDel(this)">Remove</button></div>
-    <textarea class="pq" rows="2" placeholder="The question">${esc(p.q||'')}</textarea>
-    ${[0,1,2,3].map(k=>`<div class="gq-optin"><b>${'ABCD'[k]}</b><input class="po" value="${esc(o[k]||'')}" autocomplete="off"></div>`).join('')}
-    <div class="gq-optin"><b style="width:auto">Answer</b><select class="pa">${['A','B','C','D'].map(l=>`<option ${l===p.answer?'selected':''}>${l}</option>`).join('')}</select></div>
-    <textarea class="pw" rows="2" placeholder="Explanation (optional)" style="margin-bottom:0">${esc(p.why||'')}</textarea></div>`;
-}
-function gqPartAdd(){const box=document.getElementById('m-parts');box.insertAdjacentHTML('beforeend',gqPartEd(null,box.children.length));box.lastElementChild.querySelector('.pq').focus();}
-function gqPartDel(btn){const box=document.getElementById('m-parts');if(box.children.length<2)return;btn.closest('.gq-pe').remove();box.querySelectorAll('.gq-pe-h b').forEach((b,i)=>b.textContent='Question '+(i+1));}
-function gqTypeChange(t){
-  document.getElementById('m-mcq').hidden=t!=='mcq';document.getElementById('m-set').hidden=t!=='set';
-  document.getElementById('m-why-f').hidden=t==='set';document.getElementById('m-stem-l').textContent=t==='set'?'Passage, graph or data':'Question';
-}
-function gqCard(q,n,cur){
-  const rich=v=>q.builtin?(v||''):richHTML(v||'');
-  const set=q.type==='set'&&Array.isArray(q.parts)&&q.parts.length,mcq=q.type==='mcq';
-  const shown=gqShown(q.id);
-  let body='';
-  if(set)body=q.parts.map((p,i)=>`<div class="gq-part"><div class="gq-pq"><span class="k">Question ${i+1} of ${q.parts.length}</span>${q.builtin?p.q:esc(p.q||'').replace(/\n/g,'<br>')}</div>${gqOptions(q,p,i)}</div>`).join('');
-  else if(mcq)body=gqOptions(q,q);
-  else if(gq.open[q.id]&&hasContent(q.why))body=`<div class="gq-sol rt"><div class="h">Ways to approach it</div>${rich(q.why)}</div>`;
-  const canShow=set||mcq||hasContent(q.why);
-  const what=set?'solutions':mcq?'solution':'approach';
-  return `<div class="gq-card"><div class="gq-in">
-      <div class="gq-top"><span>${n}. ${esc(q.topic||'')}${set?` · ${q.parts.length} questions`:''}</span>
-        <span class="sp">${cur?`Done ${cur.n||1}× · last ${gqAgo(cur.at)}`:''}</span>
-        ${q.builtin?`<button class="gq-link" onclick="gqHide('${q.id}')" title="Remove this question from your bank">Remove</button>`:`<button class="gq-link" onclick="openGqModal('${q.id}')">Edit</button>`}</div>
-      <div class="gq-stem rt">${rich(q.stem)}</div>
-      ${body}
-      ${canShow?`<button class="gq-show" onclick="gqToggle('${q.id}')">${shown?'Hide':'Show'} ${what}</button>`:''}
-    </div>
-    <div class="gq-rate"><p>${cur?'How hard was it this time?':'How hard was it?'}</p>
-      <div class="gq-rates">${GQ_RATES.map(([r,l])=>`<button class="gq-r ${r} ${cur&&cur.r===r?'on':''}" onclick="gqRate('${q.id}','${r}')">${l}</button>`).join('')}</div></div>
-  </div>`;
-}
-function gqAgo(iso){const d=Math.floor((Date.now()-new Date(iso).getTime())/86400000);return d<=0?'today':d===1?'yesterday':d+' days ago';}
-function renderGqBank(){
-  const box=document.getElementById('gs-bank');if(!box)return;
-  const g=gamsat(),all=gqAll(),rated=g.ratings;
-  const secQs=all.filter(q=>q.sec===gq.sec);
-  gq.topicList=[...new Set(secQs.map(q=>q.topic).filter(Boolean))].sort();
-  gq.topics=gq.topics.filter(t=>gq.topicList.includes(t));
-  const pool=secQs.filter(q=>!gq.topics.length||gq.topics.includes(q.topic));
-  const order=gqOrder(pool.map(q=>q.id),gq.seed);
-  const stream=pool.filter(q=>!rated[q.id]).sort((a,b)=>order[a.id]-order[b.id]);
-  const inTab=r=>secQs.filter(q=>rated[q.id]&&rated[q.id].r===r).sort((a,b)=>String(rated[b.id].at).localeCompare(String(rated[a.id].at)));
-  const sec=GQ_SECS.find(x=>x[0]===gq.sec);
-  const emptyCard=(t,d)=>`<div class="gq-empty"><b>${t}</b><span>${d}</span></div>`;
-  let body='';
-  if(gq.tab==='practice'){
-    body=`<div class="gq-filter">
-        <div class="gq-fl"><span>Topics</span><span>${gq.topics.length?gq.topics.length+' selected':'all topics'}</span></div>
-        <div class="gq-chips">${gq.topicList.length?gq.topicList.map((t,i)=>`<button class="chip ${gq.topics.includes(t)?'active':''}" onclick="gqTopicAt(${i})">${esc(t)}</button>`).join(''):'<span style="font-size:12px;color:var(--muted)">No questions in this section yet.</span>'}</div>
-        <div class="gq-left"><span>${stream.length} question${stream.length===1?'':'s'} to go${pool.length>stream.length?` · ${pool.length-stream.length} done`:''}</span>
-          ${g.hidden.length?`<button class="gq-link" onclick="gqRestoreHidden()">Bring back ${g.hidden.length} removed question${g.hidden.length===1?'':'s'}</button>`:''}</div>
-      </div>`+
-      (stream.length?stream.slice(0,gq.shown).map((q,i)=>gqCard(q,i+1,null)).join('')+
-          (stream.length>gq.shown?`<button class="btn ghost" style="width:100%;justify-content:center" onclick="gqMore()">Show more (${stream.length-gq.shown} left)</button>`:'')
-        :pool.length?emptyCard('You have done every question here.','Revisit the ones you found hard in the Hard and Very hard tabs, pick other topics, or add more questions.')
-        :emptyCard('No questions here yet','Add your own with “Add question”.'));
-  }else{
-    const ls=inTab(gq.tab);
-    body=ls.length?ls.map((q,i)=>gqCard(q,i+1,rated[q.id])).join('')
-      :emptyCard(`Nothing in ${GQ_LABEL[gq.tab]} yet`,`Questions you rate “${GQ_LABEL[gq.tab]}” in Practice land here, so you can try them again.`);
+// the schedule a card would have after a rating (1 Again, 2 Hard, 3 Good, 4 Easy)
+function fcApply(prev,r,now){
+  const day=n=>{const d=new Date(now);d.setDate(d.getDate()+n);return ymd(d);},mins=m=>now+m*60000;
+  const x=prev?Object.assign({},prev):{s:'l',st:0,i:0,e:2.5,n:0,l:0};
+  x.n=(x.n||0)+1;
+  if(x.s==='r'){
+    const base=Math.max(1,x.i||1);
+    if(r===1){x.l=(x.l||0)+1;x.e=Math.max(1.3,+(x.e-0.2).toFixed(2));x.s='l';x.st=FC_STEPS.length-1;x.rl=1;x.i=1;x.d=mins(FC_STEPS[x.st]);return x;}
+    if(r===2){x.e=Math.max(1.3,+(x.e-0.15).toFixed(2));x.i=Math.max(base+1,Math.round(base*1.2));}
+    else if(r===3)x.i=Math.max(base+1,Math.round(base*x.e));
+    else{x.i=Math.max(base+1,Math.round(base*x.e*1.3));x.e=+(x.e+0.15).toFixed(2);}
+    x.d=day(x.i);return x;
   }
-  box.innerHTML=`<div class="gq-wrap">
-    <div class="gq-head"><div class="seg">${GQ_SECS.map(([n,l])=>`<button class="seg-b ${n===gq.sec?'active':''}" onclick="gqSetSec(${n})">${l}<span class="n">${all.filter(q=>q.sec===n).length||''}</span></button>`).join('')}</div>
-      <button class="btn" onclick="openGqModal()"><svg class="ico"><use href="#i-plus"/></svg> Add question</button></div>
-    <div class="gq-secdesc">${sec[2]}</div>
-    <div class="gq-tabs"><button class="gq-tab ${gq.tab==='practice'?'active':''}" onclick="gqSetTab('practice')">Practice<span class="n">${stream.length}</span></button>
-      ${GQ_RATES.map(([r,l])=>`<button class="gq-tab ${gq.tab===r?'active':''}" onclick="gqSetTab('${r}')"><span class="gq-dot ${r}"></span>${l}<span class="n">${inTab(r).length}</span></button>`).join('')}</div>
-    ${body}</div>`;
-  renderGqToast();
+  const last=(x.st||0)>=FC_STEPS.length-1;
+  const graduate=i=>{x.s='r';x.i=i;x.d=day(i);delete x.st;delete x.rl;};
+  if(r===1){x.st=0;x.d=mins(FC_STEPS[0]);}
+  else if(r===2)x.d=mins(last?FC_STEPS[FC_STEPS.length-1]:Math.ceil((FC_STEPS[0]+FC_STEPS[1])/2));
+  else if(r===3){if(last)graduate(1);else{x.st=(x.st||0)+1;x.d=mins(FC_STEPS[x.st]);}}
+  else graduate(x.rl?2:4);
+  return x;
 }
+function fcGap(x,now){ // how long until a card comes round again, written the way Anki writes it
+  if(x.s==='l')return Math.max(1,Math.round((x.d-now)/60000))+'m';
+  const i=x.i;return i<30?i+'d':i<365?(i/30).toFixed(1)+'mo':(i/365).toFixed(1)+'y';
+}
+function fcAnswer(r){
+  const f=fc(),key=fcUi.cur;if(!key||!fcUi.shown||!(r>=1&&r<=4))return;
+  if(!f.sched[key]){const t=todayStr();if(f.day.date!==t)f.day={date:t,n:0};f.day.n=(f.day.n||0)+1;} // a new card counts towards today's limit
+  f.sched[key]=fcApply(f.sched[key],r,Date.now());
+  fcUi.cur=null;fcUi.shown=false;save();
+}
+function fcStudy(deck){fcUi.view='study';fcUi.deck=deck||'';fcUi.cur=null;fcUi.shown=false;renderFc();}
+function fcHome(){fcUi.view='decks';fcUi.cur=null;fcUi.shown=false;renderFc();}
+function fcBrowse(){fcUi.view='browse';renderFc();}
+function fcReveal(){if(fcUi.cur){fcUi.shown=true;renderFc();}}
+function fcCloze(text,n,show){
+  const t=String(text||'');let out='',last=0,m;FC_RE.lastIndex=0;
+  while((m=FC_RE.exec(t))){
+    out+=esc(t.slice(last,m.index));
+    if(Number(m[1])===n)out+=show?`<span class="fc-ans">${esc(m[2])}</span>`:`<span class="fc-blank">[${esc(m[3]||'…')}]</span>`;else out+=esc(m[2]);
+    last=m.index+m[0].length;
+  }
+  return (out+esc(t.slice(last))).replace(/\n/g,'<br>');
+}
+const fcPlain=nt=>nt.type==='cloze'?String(nt.text||'').replace(FC_RE,'$2').replace(/\s+/g,' ').trim():plainText(nt.front||'').replace(/\s+/g,' ').trim();
+function fcRenameDeck(i){const from=fcDecks()[i];if(from===undefined)return;const to=(prompt('Rename deck',from)||'').trim().slice(0,60);if(!to||to===from)return;fc().notes.forEach(n=>{if((n.deck||'Default')===from)n.deck=to;});save();}
+function fcDropSched(id){const sc=fc().sched;Object.keys(sc).forEach(k=>{if(k===id||k.startsWith(id+':'))delete sc[k];});}
+function fcDeleteDeck(i){
+  const d=fcDecks()[i];if(d===undefined)return;const f=fc(),mine=f.notes.filter(n=>(n.deck||'Default')===d);
+  if(!confirm(`Delete the deck “${d}” and its ${mine.length} note${mine.length===1?'':'s'}? This cannot be undone.`))return;
+  mine.forEach(n=>fcDropSched(n.id));f.notes=f.notes.filter(n=>(n.deck||'Default')!==d);save();
+}
+function deleteFc(id){
+  if(!confirm('Delete this card?'))return;
+  const f=fc();fcDropSched(id);f.notes=f.notes.filter(n=>n.id!==id);
+  if(fcUi.cur&&(fcUi.cur===id||fcUi.cur.startsWith(id+':'))){fcUi.cur=null;fcUi.shown=false;}
+  save();closeModal();
+}
+function fcTypeChange(t){document.getElementById('m-basic').hidden=t!=='basic';document.getElementById('m-cloze').hidden=t!=='cloze';}
+function fcWrapCloze(same){ // hide the selected words under the next cloze number, or under the latest one again when Alt is held
+  const ta=document.getElementById('m-text');if(!ta)return;
+  const a=ta.selectionStart,b=ta.selectionEnd,nums=fcClozeNums(ta.value),max=nums.length?nums[nums.length-1]:0;
+  const n=same&&max?max:max+1,sel=ta.value.slice(a,b),open=`{{c${n}::`;
+  ta.value=ta.value.slice(0,a)+open+sel+'}}'+ta.value.slice(b);
+  const pos=sel?a+open.length+sel.length+2:a+open.length;ta.focus();ta.setSelectionRange(pos,pos);
+}
+function openFcModal(id,keep){
+  editId=id||null;
+  const f=fc();
+  const nt=id?f.notes.find(x=>x.id===id):{deck:(keep&&keep.deck)||fcUi.deck||fcDecks()[0]||'Default',type:(keep&&keep.type)||'cloze',front:'',back:'',text:'',extra:''};
+  if(!nt)return;
+  showModal(`<h3>${id?'Edit':'Add'} card</h3>
+    <div class="field two">
+      <div><label>Type</label><select id="m-type" onchange="fcTypeChange(this.value)"><option value="basic" ${nt.type==='basic'?'selected':''}>Basic (front and back)</option><option value="cloze" ${nt.type==='cloze'?'selected':''}>Cloze (fill the gap)</option></select></div>
+      <div><label>Deck</label><input id="m-deck" list="fc-decklist" value="${esc(nt.deck||'Default')}" autocomplete="off"><datalist id="fc-decklist">${fcDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
+    </div>
+    <div id="m-basic" ${nt.type==='basic'?'':'hidden'}>
+      <div class="field"><label>Front</label>${richField('m-front',nt.front,'The question or prompt',true)}</div>
+      <div class="field"><label>Back</label>${richField('m-back',nt.back,'The answer',true)}</div>
+    </div>
+    <div id="m-cloze" ${nt.type==='cloze'?'':'hidden'}>
+      <div class="field"><label>Text</label><textarea id="m-text" rows="5" placeholder="Mitochondria are the site of {{c1::aerobic respiration}}." onkeydown="if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='c'){event.preventDefault();fcWrapCloze(event.altKey);}">${esc(nt.text||'')}</textarea>
+        <div class="fc-clozebar"><button type="button" class="btn ghost sm" onmousedown="event.preventDefault()" onclick="fcWrapCloze(event.altKey)">[…] Hide selected words</button><span>Each number (c1, c2…) becomes its own card. ⌘⇧C</span></div></div>
+      <div class="field"><label>Extra, shown with the answer (optional)</label><textarea id="m-extra" rows="2">${esc(nt.extra||'')}</textarea></div>
+    </div>
+    ${actions(id,'deleteFc')}`,()=>fcSaveModal(id,false));
+  if(!id){const sv=document.getElementById('m-save');const more=document.createElement('button');more.className='btn ghost';more.textContent='Save and add another';more.onclick=()=>fcSaveModal(null,true);sv.before(more);}
+  setTimeout(()=>{const el=document.getElementById(nt.type==='cloze'?'m-text':'m-front');if(el&&!id)el.focus();},90);
+}
+function fcSaveModal(id,again){
+  const f=fc(),type=val('m-type')==='basic'?'basic':'cloze',deck=val('m-deck').trim().slice(0,60)||'Default';
+  const n={id:id||'f'+uid(),deck,type};
+  if(type==='basic'){
+    n.front=richVal('m-front');n.back=richVal('m-back');
+    if(!hasContent(n.front))return document.getElementById('m-front').focus();
+    if(!hasContent(n.back))return document.getElementById('m-back').focus();
+  }else{
+    n.text=val('m-text').trim();n.extra=val('m-extra').trim();
+    if(!fcClozeNums(n.text).length){const ta=document.getElementById('m-text');ta.focus();ta.placeholder='Select the words to hide and press “Hide selected words”, or type {{c1::like this}}.';return;}
+  }
+  if(id){f.notes=f.notes.map(x=>x.id===id?n:x);const keys=new Set(fcNoteKeys(n));Object.keys(f.sched).forEach(k=>{if((k===id||k.startsWith(id+':'))&&!keys.has(k))delete f.sched[k];});}
+  else f.notes.push(n);
+  save();closeModal();
+  if(again)openFcModal(null,{deck,type});
+}
+function renderFc(){
+  const box=document.getElementById('gs-cards');if(!box)return;
+  const f=fc(),sc=f.sched,decks=fcDecks();
+  const num=(n,cls)=>`<span class="c ${n?cls:'z'}">${n}</span>`;
+  if(fcUi.view==='study'){
+    if(fcUi.deck&&!decks.includes(fcUi.deck))fcUi.deck='';
+    let card=fcUi.cur?fcCards(fcUi.deck).find(c=>c.key===fcUi.cur):null;
+    if(!card){card=fcNext(fcUi.deck);fcUi.cur=card?card.key:null;fcUi.shown=false;}
+    const cn=fcCounts(fcUi.deck),st=card?(!sc[card.key]?'new':sc[card.key].s==='l'?'learn':'due'):'';
+    const bar=`<div class="fc-bar"><button class="btn ghost sm" onclick="fcHome()">← Decks</button><span class="nm">${esc(fcUi.deck||'All decks')}</span>
+      <span class="cnt"><span class="fc-new ${st==='new'?'on':''}" title="New">${cn.new}</span><span class="fc-learn ${st==='learn'?'on':''}" title="Learning">${cn.learn}</span><span class="fc-due ${st==='due'?'on':''}" title="To review">${cn.due}</span></span>
+      ${card?`<button class="fc-link" onclick="openFcModal('${card.note.id}')">Edit</button>`:''}</div>`;
+    if(!card){
+      const waiting=fcCards(fcUi.deck).some(c=>!sc[c.key]);
+      box.innerHTML=`<div class="fc-wrap">${bar}<div class="fc-done"><b>You are done with this deck for now.</b><span>${waiting?`You have reached today’s limit of ${FC_NEW_PER_DAY} new cards. More arrive tomorrow.`:'Cards come back here when they are due.'}</span></div></div>`;return;
+    }
+    const nt=card.note,now=Date.now();
+    let face;
+    if(nt.type==='cloze')face=`<div>${fcCloze(nt.text,card.n,fcUi.shown)}</div>${fcUi.shown&&nt.extra?`<hr><div class="ex">${esc(nt.extra).replace(/\n/g,'<br>')}</div>`:''}`;
+    else face=`<div class="rt">${richHTML(nt.front||'')}</div>${fcUi.shown?`<hr><div class="rt">${richHTML(nt.back||'')}</div>`:''}`;
+    const acts=fcUi.shown
+      ?`<div class="fc-acts four">${[[1,'Again'],[2,'Hard'],[3,'Good'],[4,'Easy']].map(([r,l])=>`<button class="fc-rate r${r}" onclick="fcAnswer(${r})">${l}<small>${fcGap(fcApply(sc[card.key],r,now),now)}</small></button>`).join('')}</div><div class="fc-keys">Press 1, 2, 3 or 4, or Space for Good</div>`
+      :`<div class="fc-acts"><button class="btn fc-show" onclick="fcReveal()">Show answer</button></div><div class="fc-keys">Press Space to show the answer</div>`;
+    box.innerHTML=`<div class="fc-wrap">${bar}<div class="fc-card">${face}</div>${acts}</div>`;return;
+  }
+  if(fcUi.view==='browse'){
+    const q=fcUi.q.trim().toLowerCase();
+    const rows=f.notes.filter(n=>!q||(fcPlain(n)+' '+(n.deck||'')+' '+plainText(n.back||'')+' '+(n.extra||'')).toLowerCase().includes(q));
+    const due=n=>{const xs=fcNoteKeys(n).map(k=>sc[k]);if(xs.some(x=>!x))return 'New';if(xs.some(x=>x.s==='l'))return 'Learning';return fmtShort(xs.map(x=>x.d).sort()[0]);};
+    box.innerHTML=`<div class="fc-head"><button class="btn ghost sm" onclick="fcHome()">← Decks</button>
+        <input class="pt-input" id="fc-q" placeholder="Search cards…" value="${esc(fcUi.q)}" style="max-width:280px;font-weight:600" oninput="fcUi.q=this.value;renderFc();const e=document.getElementById('fc-q');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
+        <span class="sp">${rows.length} of ${f.notes.length} note${f.notes.length===1?'':'s'}</span></div>
+      <div class="card"><div class="table-wrap">${rows.length?`<table class="ptable" style="min-width:560px"><thead><tr><th>Card</th><th style="width:130px">Deck</th><th style="width:70px">Type</th><th style="width:60px">Cards</th><th style="width:104px">Next due</th><th></th></tr></thead><tbody>
+        ${rows.map(n=>`<tr onclick="openFcModal('${n.id}')" style="cursor:pointer"><td class="fc-prev">${esc(fcPlain(n))||'—'}</td><td>${esc(n.deck||'Default')}</td><td>${n.type==='cloze'?'Cloze':'Basic'}</td><td>${fcNoteKeys(n).length}</td><td class="pdate">${due(n)}</td>
+          <td class="pact"><button class="x" onclick="event.stopPropagation();deleteFc('${n.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join('')}</tbody></table>`
+        :empty('i-doc',f.notes.length?'No cards match that search.':'No cards yet.')}</div></div>`;return;
+  }
+  const row=(name,cn,i)=>{const any=cn.new+cn.learn+cn.due;return `<div class="fc-deck"><div class="nm">${esc(name)}<small>${cn.total} card${cn.total===1?'':'s'}${i>=0?` · <button class="fc-link" onclick="fcRenameDeck(${i})">Rename</button> · <button class="fc-link" onclick="fcDeleteDeck(${i})">Delete</button>`:''}</small></div>
+      ${num(cn.new,'fc-new')}${num(cn.learn,'fc-learn')}${num(cn.due,'fc-due')}
+      <button class="btn sm ${any?'':'ghost'}" onclick="fcStudy(${i>=0?`fcDecks()[${i}]`:"''"})">${any?'Study':'Open'}</button></div>`;};
+  box.innerHTML=`<div class="fc-wrap">
+    <div class="fc-head"><button class="btn" onclick="openFcModal()"><svg class="ico"><use href="#i-plus"/></svg> Add card</button><button class="btn ghost" onclick="fcBrowse()">Browse cards</button>
+      <span class="sp">Up to ${FC_NEW_PER_DAY} new cards a day</span></div>
+    ${decks.length?`<div class="fc-decks"><div class="fc-deck hd"><span>Deck</span><span class="c">New</span><span class="c">Learn</span><span class="c">Due</span><span></span></div>
+      ${decks.map((d,i)=>row(d,fcCounts(d),i)).join('')}${decks.length>1?row('All decks',fcCounts(''),-1):''}</div>`
+      :`<div class="fc-done"><b>No cards yet</b><span>Add your first card to start a deck.</span></div>`}</div>`;
+}
+// study with the keyboard: Space or Enter shows the answer and then marks it Good; 1 to 4 rate it
+document.addEventListener('keydown',e=>{
+  if(gsTab!=='cards'||fcUi.view!=='study'||!fcUi.cur)return;
+  if(!document.getElementById('sec-gamsat').classList.contains('active')||document.getElementById('modal-bg').classList.contains('open'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(fcUi.shown)fcAnswer(3);else fcReveal();}
+  else if(fcUi.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();fcAnswer(Number(e.key));}
+});
 /* ---- Section notes: one page each for Sections 1, 2 and 3; Section 2 also carries the marking criteria ---- */
 // A starting summary of the two published criteria for Written Communication; the user edits it freely.
 const GS_CRIT_DEFAULT=`<p>Each piece of writing is assessed on two things.</p>
@@ -3275,7 +3265,7 @@ function saveGsCrit(){
 }
 function renderGsNotes(){
   const el=document.getElementById('gsn-doc');if(!el)return;
-  const g=gamsat(),n=Number(gsTab.slice(1)),sec=GQ_SECS.find(x=>x[0]===n);if(!sec)return;
+  const g=gamsat(),n=Number(gsTab.slice(1)),sec=GS_SECS.find(x=>x[0]===n);if(!sec)return;
   const switched=gsNoteSec!==n;gsNoteSec=n;
   document.getElementById('gsn-title').textContent=sec[1]+' notes';
   if(!document.getElementById('gsn-doc-bar').children.length){richBar('gsn-doc-bar','gsn-doc');richBar('gsn-crit-bar','gsn-crit');}
@@ -3293,8 +3283,8 @@ function renderGamsat(){
   const box=document.getElementById('gs-weeks');if(!box)return;
   document.getElementById('gs-tabs').innerHTML=GS_TABS.map(([k,l])=>`<button class="seg-b ${gsTab===k?'active':''}" onclick="setGsTab('${k}')">${l}</button>`).join('');
   const notesTab=/^s[123]$/.test(gsTab);
-  document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-bank').hidden=gsTab!=='bank';document.getElementById('gs-secnotes').hidden=!notesTab;
-  if(gsTab==='bank')renderGqBank();else renderGqToast();
+  document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-cards').hidden=gsTab!=='cards';document.getElementById('gs-secnotes').hidden=!notesTab;
+  if(gsTab==='cards')renderFc();
   if(notesTab)renderGsNotes();
   const g=gamsat(),cur=mondayStr(new Date());
   // countdown
