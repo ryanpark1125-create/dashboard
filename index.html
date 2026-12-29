@@ -311,6 +311,10 @@
   .doc-body.rich-in.page.gsn-crit{min-height:160px}
   .doc-body.rich-in.page.short{min-height:30vh}
   #gsn-title,#gsn-psy-h{scroll-margin-top:16px}
+  .gsn-imp{border:none;background:none;font:inherit;color:var(--accent);padding:0;cursor:pointer}
+  .gsn-imp:hover{text-decoration:underline}
+  .gse-crit table{font-size:12.5px}
+  .doc-ctx+.doc-ctx{margin-top:-10px}
 
   /* GAMSAT practice essays (under Section 2) */
   #gs-s2bar{margin-top:-6px}
@@ -1539,7 +1543,9 @@
               <h2 class="gsn-h" id="gse-fb-h">Feedback</h2>
               <div class="doc-meta"><span id="gse-fb-sub"></span><span class="doc-save" id="gse-fb-save"></span></div>
               <details class="doc-ctx"><summary><span class="t">Marking criteria</span><span class="h">from your Section 2 notes</span></summary>
-                <div class="gse-crit doc-body" id="gse-crit"></div></details>
+                <div class="gse-crit doc-body rt" id="gse-crit"></div></details>
+              <details class="doc-ctx"><summary><span class="t">Section A Psychometrics</span><span class="h">from your Section 2 notes</span></summary>
+                <div class="gse-crit doc-body rt" id="gse-psy"></div></details>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-fb-bar"></div>
                 <div class="rich-in page doc-body gsn-crit" id="gse-fb" contenteditable="true" data-ph="Strengths, weaknesses, and one thing to do differently in the next essay."
                   oninput="docTouch('gse-fb')" onkeydown="richKey(event,'gse-fb')" onblur="docFlush('gse-fb')"></div></div>
@@ -1572,7 +1578,10 @@
                 <div class="rich-in page doc-body gsn-crit" id="gsn-crit" contenteditable="true" data-ph="The criteria your essays are marked on, and your own checklist."
                   oninput="docTouch('gsn-crit')" onkeydown="richKey(event,'gsn-crit')" onblur="docFlush('gsn-crit')"></div></div>
               <h2 class="gsn-h" id="gsn-psy-h">Section A Psychometrics</h2>
-              <div class="doc-meta"><span id="gsn-psy-sub"></span><span class="doc-save" id="gsn-psy-save"></span></div>
+              <div class="doc-meta"><span id="gsn-psy-sub"></span>
+                <button type="button" class="gsn-imp" onclick="document.getElementById('gsn-file').click()" title="Fill this section from a notes file saved on this device">Import from file</button>
+                <input type="file" id="gsn-file" accept="application/json,.json" class="hidden" onchange="gsNotesImport(event)">
+                <span class="doc-save" id="gsn-psy-save"></span></div>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-psy-bar"></div>
                 <div class="rich-in page doc-body gsn-crit" id="gsn-psy" contenteditable="true" data-ph="Your notes on Section A psychometrics."
                   oninput="docTouch('gsn-psy')" onkeydown="richKey(event,'gsn-psy')" onblur="docFlush('gsn-psy')"></div></div>
@@ -3405,6 +3414,22 @@ function saveGsPsy(){
   if(v===cur||(!hasContent(v)&&!cur))return;
   g.s2psy=hasContent(v)?v:'';save();
 }
+/* Fill a notes section from a file: {"type":"dashboard-notes","target":"s2psy","html":"…"}. The file stays on this device. */
+function gsNotesImport(ev){
+  const inp=ev.target,f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let d;try{d=JSON.parse(rd.result);}catch(x){return alert('That file could not be read. It needs to be a notes file made for this dashboard.');}
+    if(!d||d.type!=='dashboard-notes'||d.target!=='s2psy'||typeof d.html!=='string')return alert('That is not a notes file for this section.');
+    const v=sanitizeHTML(d.html).trim();if(!hasContent(v))return alert('That file has nothing in it.');
+    saveGsPsy();const g=gamsat();
+    if(hasContent(g.s2psy||'')&&g.s2psy!==v&&!confirm('Replace what is written in this section with the notes from the file?'))return;
+    const pe=document.getElementById('gsn-psy');if(document.activeElement===pe)pe.blur();
+    clearTimeout(docTimers['gsn-psy']);delete docTimers['gsn-psy'];
+    g.s2psy=v;pe.innerHTML=v;save();docStatus('gsn-psy','Imported ✓',true);
+  };
+  rd.readAsText(f);
+}
 function renderGsNotes(){
   const el=document.getElementById('gsn-doc');if(!el)return;
   const g=gamsat(),n=Number(gsTab.slice(1)),sec=GS_SECS.find(x=>x[0]===n);if(!sec)return;
@@ -3704,6 +3729,7 @@ function renderGsEssays(){
   if(switched){docStatus('gse-doc','');docStatus('gse-fb','');}
   gseWords();gseAnRender(switched);
   document.getElementById('gse-crit').innerHTML=gsCritNow()||'<p style="color:var(--muted)">No marking criteria written yet. Add them under Section 2, Notes and criteria.</p>';
+  document.getElementById('gse-psy').innerHTML=richHTML(g.s2psy||'')||'<p style="color:var(--muted)">Nothing written yet. Add it under Section 2, Notes and criteria.</p>';
   const others=g[k].filter(x=>x.id===e.id||!gseBlank(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   T('gse-rail-n',others.length||'');
   document.getElementById('gse-rail-list').innerHTML=others.map(x=>`<div class="doc-row ${x.id===e.id?'cur':''} ${hasContent(x.fb||'')?'has':''}" onclick="openGsEssay('${x.id}')" title="${esc(x.title||'Untitled '+K.one)}"><span class="dot"></span><span class="nm">${esc(x.title)||'Untitled '+K.one}</span></div>`).join('');
