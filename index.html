@@ -312,6 +312,38 @@
   .doc-body.rich-in.page.short{min-height:30vh}
   #gsn-title{scroll-margin-top:16px}
 
+  /* GAMSAT practice essays (under Section 2) */
+  #gs-s2bar{margin-top:-6px}
+  #gs-s2bar[hidden]{display:none}
+  #gs-s2tabs{max-width:100%;overflow-x:auto}
+  #gs-s2tabs .seg-b{white-space:nowrap;flex:none}
+  .gse-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .gse-head .pt-input{margin-left:auto;flex:1;min-width:160px;max-width:260px;font-weight:600}
+  .ptable th.sort{cursor:pointer;user-select:none;white-space:nowrap}
+  .ptable th.sort:hover{color:var(--ink)}
+  .ptable th.sort.on{color:var(--accent)}
+  .ptable th.sort .ar{display:inline-block;width:10px;margin-left:3px;font-size:9px}
+  .gse-t{font-weight:700}
+  .gse-t small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:3px;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gse-tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--soft-bg);color:var(--ink-soft);white-space:nowrap}
+  .gse-tag.a{background:var(--accent-soft);color:var(--accent)}
+  .gse-tag.b{background:var(--teal-soft);color:var(--teal)}
+  .gse-tag.fb{background:var(--green-soft,var(--teal-soft));color:var(--green)}
+  .gse-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:16px 0 14px}
+  .gse-fields .field{margin:0;min-width:0}
+  .gse-fields .field[hidden]{display:none}
+  .gse-fields .field input,.gse-fields .field select{padding:8px 10px;font-size:13px;border-radius:9px}
+  .gse-prompt{display:block;width:100%;border:none;border-left:3px solid var(--teal);background:var(--teal-soft);border-radius:0 10px 10px 0;padding:11px 15px;font:inherit;font-size:14px;line-height:1.6;color:var(--ink-soft);resize:none;overflow:hidden;min-height:46px}
+  .gse-prompt:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+  .gse-prompt::placeholder{color:var(--muted);font-style:italic}
+  #gse-title,#gse-fb-h{scroll-margin-top:16px}
+  .gse-crit{padding:6px 16px 12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6}
+  .gse-crit.doc-body h3{margin-top:12px}
+  .gse-del{width:100%;justify-content:center;color:var(--red)}
+  .gse-del-m{display:none;margin-top:30px}
+  @media(max-width:1000px){#gse-rail{display:none}.gse-del-m{display:flex}}
+  @media(max-width:560px){.gse-fields{grid-template-columns:1fr 1fr}.gse-head .pt-input{order:3;max-width:none;flex-basis:100%}}
+
   /* GAMSAT flashcards */
   .fc-wrap{max-width:760px}
   .fc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -1428,7 +1460,59 @@
           <div><h2>GAMSAT</h2><div class="sub">Your plan for the 2027 sitting, flashcards, and notes for each section.</div></div></div>
       </div>
       <div class="bible-bar"><div class="seg" id="gs-tabs"></div></div>
+      <div class="bible-bar" id="gs-s2bar" hidden><div class="seg" id="gs-s2tabs"></div></div>
       <div id="gs-cards" hidden></div>
+      <div id="gs-essays" hidden>
+        <div id="gse-list">
+          <div class="card accent-top">
+            <h3 class="gse-head"><span class="hic c-amber"><svg class="ico"><use href="#i-doc"/></svg></span> <span id="gse-list-title">Practice essays</span> <span class="count" id="gse-count" style="margin-left:6px"></span>
+              <input class="pt-input" id="gse-search" placeholder="Search title or prompt…" oninput="renderGsEssays()">
+              <button class="btn sm" onclick="newGsEssay()"><svg class="ico"><use href="#i-plus"/></svg> <span id="gse-new-l">New essay</span></button></h3>
+            <div class="table-wrap"><div id="gse-table"></div></div>
+          </div>
+        </div>
+        <div id="gse-page" hidden>
+          <div class="doc-top">
+            <div class="doc-crumbs"><button onclick="setGsS2View('notes')">Section 2</button><i>/</i><button onclick="closeGsEssay()" id="gse-crumb-list">Practice essays</button><i>/</i><b id="gse-crumb"></b></div>
+          </div>
+          <div class="doc-wrap">
+            <article class="doc-main"><div class="doc-col">
+              <input class="doc-title" id="gse-title" placeholder="Untitled essay" autocomplete="off" title="Click to rename"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();document.getElementById('gse-doc').focus();}" oninput="gseMetaTouch()" onblur="saveGsEssayMeta()">
+              <div class="gse-fields">
+                <div class="field"><label for="gse-date">Date</label><input type="date" id="gse-date" onchange="saveGsEssayMeta()"></div>
+                <div class="field"><label for="gse-task">Task</label><select id="gse-task" onchange="saveGsEssayMeta()">
+                  <option value="">Not set</option><option value="A">Task A · socio-cultural</option><option value="B">Task B · personal and social</option></select></div>
+                <div class="field" id="gse-mins-f"><label for="gse-mins">Minutes</label><input id="gse-mins" inputmode="numeric" placeholder="30" autocomplete="off" oninput="gseMetaTouch()" onblur="saveGsEssayMeta()"></div>
+                <div class="field" id="gse-src-f" hidden><label for="gse-src">Source</label><input id="gse-src" placeholder="Where it is from" autocomplete="off" oninput="gseMetaTouch()" onblur="saveGsEssayMeta()"></div>
+                <div class="field"><label for="gse-mark">Mark</label><input id="gse-mark" placeholder="e.g. 68" autocomplete="off" oninput="gseMetaTouch()" onblur="saveGsEssayMeta()"></div>
+              </div>
+              <textarea class="gse-prompt" id="gse-prompt" rows="1" placeholder="Prompt: the comments or theme you are responding to"
+                oninput="gseGrow();gseMetaTouch()" onblur="saveGsEssayMeta()"></textarea>
+              <div class="doc-meta"><span id="gse-sub"></span><span class="doc-save" id="gse-doc-save"></span></div>
+              <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-doc-bar"></div>
+                <div class="rich-in page doc-body short" id="gse-doc" contenteditable="true" data-ph="Write your essay here."
+                  oninput="gseWords();docTouch('gse-doc')" onkeydown="richKey(event,'gse-doc')" onblur="docFlush('gse-doc')"></div></div>
+              <h2 class="gsn-h" id="gse-fb-h">Feedback</h2>
+              <div class="doc-meta"><span id="gse-fb-sub"></span><span class="doc-save" id="gse-fb-save"></span></div>
+              <details class="doc-ctx"><summary><span class="t">Marking criteria</span><span class="h">from your Section 2 notes</span></summary>
+                <div class="gse-crit doc-body" id="gse-crit"></div></details>
+              <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-fb-bar"></div>
+                <div class="rich-in page doc-body gsn-crit" id="gse-fb" contenteditable="true" data-ph="Strengths, weaknesses, and one thing to do differently in the next essay."
+                  oninput="docTouch('gse-fb')" onkeydown="richKey(event,'gse-fb')" onblur="docFlush('gse-fb')"></div></div>
+              <button class="btn ghost sm gse-del gse-del-m" onclick="deleteGsEssay()"><svg class="ico"><use href="#i-trash"/></svg> Delete</button>
+            </div></article>
+            <aside class="doc-rail" id="gse-rail">
+              <div class="doc-box"><div class="doc-box-h">On this page</div>
+                <div class="doc-row" onclick="document.getElementById('gse-title').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Essay</span></div>
+                <div class="doc-row" onclick="document.getElementById('gse-fb-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm" id="gse-jump-fb">Feedback</span></div></div>
+              <div class="doc-box"><div class="doc-box-h"><b id="gse-rail-h" style="font-weight:700">Essays</b> <span id="gse-rail-n"></span></div><div id="gse-rail-list"></div>
+                <button class="doc-add" style="cursor:pointer;text-align:left" onclick="newGsEssay()" id="gse-rail-new">+ New essay</button></div>
+              <button class="btn ghost sm gse-del" onclick="deleteGsEssay()"><svg class="ico"><use href="#i-trash"/></svg> <span id="gse-del-l">Delete this essay</span></button>
+            </aside>
+          </div>
+        </div>
+      </div>
       <div id="gs-secnotes" hidden>
         <div class="doc-wrap">
           <article class="doc-main"><div class="doc-col">
@@ -2987,7 +3071,8 @@ function gamsat(){
   if(!S.gamsat||typeof S.gamsat!=='object')S.gamsat={};const g=S.gamsat;
   if(typeof g.date!=='string')g.date='';if(!g.weeks||typeof g.weeks!=='object')g.weeks={};
   if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';
-  if(!g.secNotes||typeof g.secNotes!=='object')g.secNotes={};return g;
+  if(!g.secNotes||typeof g.secNotes!=='object')g.secNotes={};
+  if(!Array.isArray(g.essays))g.essays=[];if(!Array.isArray(g.samples))g.samples=[];return g;
 }
 function setGamsatDate(v){gamsat().date=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';save();}
 function setGamsatWeek(k,v){const g=gamsat();v=String(v||'').trim().slice(0,400);if(v)g.weeks[k]=v;else delete g.weeks[k];save();}
@@ -3032,6 +3117,7 @@ const GS_TABS=[['plan','Plan'],['cards','Flashcards'],['s1','Section 1 notes'],[
 let gsTab=localStorage.getItem(KEY+'_gsTab');if(!GS_TABS.some(t=>t[0]===gsTab))gsTab='plan';
 function setGsTab(t){if(!GS_TABS.some(x=>x[0]===t))return;
   if(gsNoteSec&&/^s[123]$/.test(gsTab)){saveGsNote();saveGsCrit();} // keep anything typed in the last second before the page changes
+  gseFlush();
   gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();window.scrollTo(0,0);}
 const FC_NEW_PER_DAY=20,FC_STEPS=[1,10]; // learning steps, in minutes
 const FC_RE=/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
@@ -3278,14 +3364,181 @@ function renderGsNotes(){
   const ce=document.getElementById('gsn-crit');
   if(n===2&&(switched||document.activeElement!==ce))ce.innerHTML=gsCritNow();
 }
+/* ---- Practice essays and sample essays: two subpages of Section 2 that share one layout.
+   Each is a sortable table; an essay opens as a page with the text and a second section underneath
+   (feedback on your own essays, notes on a sample). ---- */
+const GSE={
+  essays:{name:'Practice essays',one:'essay',rail:'Essays',newL:'New essay',ph:'Write your essay here.',
+    fbH:'Feedback',fbSub:'What a marker said, or your own review against the criteria, and what to fix next time.',
+    fbPh:'Strengths, weaknesses, and one thing to do differently in the next essay.',
+    empty:'No practice essays yet. Press New essay to write your first one.'},
+  samples:{name:'Sample essays',one:'sample',rail:'Samples',newL:'Add sample',ph:'Paste or type the sample essay here.',
+    fbH:'Notes',fbSub:'Why this essay works: structure, ideas and phrases worth borrowing.',
+    fbPh:'What it does well, how it is built, and what to use in your own essays.',
+    empty:'No sample essays yet. Press Add sample to keep a strong essay to learn from.'}};
+let gsS2View=localStorage.getItem(KEY+'_gsS2');if(gsS2View!=='essays'&&gsS2View!=='samples')gsS2View='notes';
+let gsEssayId=localStorage.getItem(KEY+'_gsEssay')||''; // the essay open now ('' = the table)
+let gseLoaded='',gseLoadedKind=''; // the essay whose text is in the editors
+let gseSort={k:'date',dir:-1};
+try{const o=JSON.parse(localStorage.getItem(KEY+'_gseSort')||'null');if(o&&typeof o.k==='string'&&(o.dir===1||o.dir===-1))gseSort=o;}catch(e){}
+const GSE_TASKS={A:'Task A',B:'Task B'};
+const gseKind=()=>gsS2View==='samples'?'samples':'essays';
+const gsEssay=()=>gamsat()[gseKind()].find(x=>x.id===gsEssayId);
+const gseCur=()=>gseLoaded?(gamsat()[gseLoadedKind]||[]).find(x=>x.id===gseLoaded):null;
+const gseBlank=e=>!e.title&&!e.prompt&&!e.mins&&!e.src&&!e.mark&&!hasContent(e.body||'')&&!hasContent(e.fb||'');
+const gseSetOpen=id=>{gsEssayId=id||'';localStorage.setItem(KEY+'_gsEssay',gsEssayId);};
+function setGsS2View(v){
+  if(gsNoteSec===2&&gsS2View==='notes'){saveGsNote();saveGsCrit();}
+  gseFlush();
+  v=GSE[v]?v:'notes';if(v!==gsS2View)gseSetOpen('');
+  gsS2View=v;localStorage.setItem(KEY+'_gsS2',v);
+  if(gsTab!=='s2'){gsTab='s2';localStorage.setItem(KEY+'_gsTab','s2');}
+  if(gsePrune())save();else renderGamsat();
+  window.scrollTo(0,0);
+}
+// keep whatever is in the open essay's fields (the caller saves or re-renders afterwards)
+function gseFlush(){
+  if(!gseLoaded)return;
+  ['gse-doc','gse-fb'].forEach(f=>{clearTimeout(docTimers[f]);delete docTimers[f];});
+  const a=saveGsEssayMeta(true),b=saveGsEssay(true),c=saveGsEssayFb(true);
+  if(a||b||c)schedulePersist();
+}
+let gsePersistT=0;
+function schedulePersist(){clearTimeout(gsePersistT);gsePersistT=setTimeout(()=>save(),0);}
+// an essay that was opened and left completely empty is dropped
+function gsePrune(){
+  const g=gamsat();let cut=false;
+  Object.keys(GSE).forEach(k=>{const n=g[k].length;g[k]=g[k].filter(e=>(k===gseKind()&&e.id===gsEssayId)||!gseBlank(e));if(g[k].length!==n)cut=true;});
+  return cut;
+}
+function openGsEssay(id){
+  gseFlush();gseSetOpen(id);
+  if(gsePrune())save();else renderGamsat();
+  window.scrollTo(0,0);
+}
+function closeGsEssay(){openGsEssay('');}
+function newGsEssay(){
+  gseFlush();if(!GSE[gsS2View]){gsS2View='essays';localStorage.setItem(KEY+'_gsS2','essays');}
+  const e={id:uid(),title:'',date:todayStr(),task:'',mins:'',src:'',mark:'',prompt:'',body:'',fb:'',words:0};
+  gamsat()[gseKind()].push(e);gseSetOpen(e.id);gsePrune();
+  save();window.scrollTo(0,0);
+  const t=document.getElementById('gse-title');if(t)t.focus();
+}
+function deleteGsEssay(id){
+  id=id||gsEssayId;const g=gamsat(),k=gseKind(),e=g[k].find(x=>x.id===id);if(!e)return;
+  if(!gseBlank(e)&&!confirm('Delete "'+(e.title||'Untitled '+GSE[k].one)+'"? The essay and its '+GSE[k].fbH.toLowerCase()+' will be removed.'))return;
+  if(id===gseLoaded){['gse-doc','gse-fb'].forEach(f=>{clearTimeout(docTimers[f]);delete docTimers[f];});clearTimeout(gseMetaTimer);gseLoaded='';}
+  g[k]=g[k].filter(x=>x.id!==id);
+  if(id===gsEssayId)gseSetOpen('');
+  save();
+}
+let gseMetaTimer=0;
+function gseMetaTouch(){clearTimeout(gseMetaTimer);gseMetaTimer=setTimeout(()=>saveGsEssayMeta(),1200);}
+function gseGrow(){const p=document.getElementById('gse-prompt');if(!p)return;p.style.height='auto';p.style.height=Math.max(46,p.scrollHeight)+'px';}
+function gseWords(){
+  const e=document.getElementById('gse-doc'),o=document.getElementById('gse-sub');if(!e||!o)return;
+  o.textContent=wordsLabel(wordCount(sanitizeHTML(e.innerHTML)));
+}
+function saveGsEssayMeta(quiet){
+  clearTimeout(gseMetaTimer);
+  const e=gseCur();if(!e)return false;
+  const d=val('gse-date');
+  const n={title:val('gse-title').trim().slice(0,160),date:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'',task:GSE_TASKS[val('gse-task')]?val('gse-task'):'',
+    mark:val('gse-mark').trim().slice(0,20),prompt:val('gse-prompt').trim().slice(0,2000)};
+  if(gseLoadedKind==='samples')n.src=val('gse-src').trim().slice(0,120);else n.mins=val('gse-mins').replace(/[^\d]/g,'').slice(0,3);
+  if(Object.keys(n).every(k=>(e[k]||'')===n[k]))return false;
+  Object.assign(e,n);if(quiet!==true)save();return true;
+}
+function saveGsEssay(quiet){
+  const e=gseCur();if(!e)return false;
+  const v=richVal('gse-doc'),cur=e.body||'';
+  if(v===cur||(!hasContent(v)&&!cur))return false;
+  e.body=hasContent(v)?v:'';e.words=wordCount(e.body);if(quiet!==true)save();return true;
+}
+function saveGsEssayFb(quiet){
+  const e=gseCur();if(!e)return false;
+  const v=richVal('gse-fb'),cur=e.fb||'';
+  if(v===cur||(!hasContent(v)&&!cur))return false;
+  e.fb=hasContent(v)?v:'';if(quiet!==true)save();return true;
+}
+function setGseSort(k){
+  gseSort=gseSort.k===k?{k,dir:-gseSort.dir}:{k,dir:(k==='title'||k==='task'||k==='src')?1:-1};
+  localStorage.setItem(KEY+'_gseSort',JSON.stringify(gseSort));renderGsEssays();
+}
+function gseSorted(list){
+  const num=v=>{const m=String(v==null?'':v).match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;};
+  const key={date:e=>e.date||'',title:e=>(e.title||'').toLowerCase(),task:e=>e.task||'',words:e=>e.words||null,
+    mins:e=>num(e.mins),src:e=>(e.src||'').toLowerCase(),mark:e=>num(e.mark),fb:e=>hasContent(e.fb||'')?1:0}[gseSort.k]||(e=>e.date||'');
+  const blank=v=>v===null||v==='';
+  return list.map((e,i)=>({e,i,v:key(e)})).sort((a,b)=>{
+    if(blank(a.v)!==blank(b.v))return blank(a.v)?1:-1; // rows with nothing in this column go last either way
+    const c=typeof a.v==='number'&&typeof b.v==='number'?a.v-b.v:String(a.v).localeCompare(String(b.v));
+    return c?c*gseSort.dir:((b.e.date||'').localeCompare(a.e.date||'')||b.i-a.i);
+  }).map(x=>x.e);
+}
+function renderGsEssays(){
+  const box=document.getElementById('gs-essays');if(!box)return;
+  const g=gamsat(),k=gseKind(),K=GSE[k],sample=k==='samples';
+  if(gsEssayId&&!gsEssay())gseSetOpen('');
+  const e=gsEssay();
+  document.getElementById('gse-list').hidden=!!e;document.getElementById('gse-page').hidden=!e;
+  if(!e){
+    gseLoaded='';
+    document.getElementById('gse-list-title').textContent=K.name;document.getElementById('gse-new-l').textContent=K.newL;
+    const all=g[k].filter(x=>!gseBlank(x));
+    const q=(document.getElementById('gse-search').value||'').trim().toLowerCase();
+    const rows=gseSorted(q?all.filter(x=>[x.title,x.prompt,x.src,GSE_TASKS[x.task]].join(' ').toLowerCase().includes(q)):all);
+    document.getElementById('gse-count').textContent=all.length?`(${all.length})`:'';
+    const th=(c,l,w)=>`<th class="sort ${gseSort.k===c?'on':''}" ${w?`style="width:${w}"`:''} onclick="setGseSort('${c}')" title="Sort by ${l.toLowerCase()}">${l}<span class="ar">${gseSort.k===c?(gseSort.dir>0?'▲':'▼'):''}</span></th>`;
+    document.getElementById('gse-table').innerHTML=rows.length?`<table class="ptable" style="min-width:${sample?740:680}px"><thead><tr>
+      ${th('date','Date','112px')}${th('title','Title')}${th('task','Task','84px')}${th('words','Words','78px')}${sample?th('src','Source','150px'):th('mins','Time','70px')}${th('mark','Mark','72px')}${th('fb',K.fbH,'96px')}<th></th>
+      </tr></thead><tbody>${rows.map(x=>`<tr onclick="openGsEssay('${x.id}')" style="cursor:pointer">
+        <td class="pdate">${fmtShort(x.date)}</td>
+        <td><div class="gse-t">${esc(x.title)||'Untitled '+K.one}${x.prompt?`<small>${esc(x.prompt)}</small>`:''}</div></td>
+        <td>${x.task?`<span class="gse-tag ${x.task.toLowerCase()}">${GSE_TASKS[x.task]}</span>`:'—'}</td>
+        <td class="gs-score">${x.words?x.words.toLocaleString():'—'}</td>
+        ${sample?`<td class="psup" style="white-space:normal">${esc(x.src)||'—'}</td>`:`<td class="gs-score">${x.mins?esc(x.mins)+' min':'—'}</td>`}
+        <td class="gs-score">${esc(x.mark)||'—'}</td>
+        <td>${hasContent(x.fb||'')?'<span class="gse-tag fb">Added</span>':'<span class="gse-tag">None yet</span>'}</td>
+        <td class="pact"><button class="x" title="Delete" onclick="event.stopPropagation();deleteGsEssay('${x.id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td>
+      </tr>`).join('')}</tbody></table>`
+      :empty('i-doc',all.length?'Nothing matches that search.':K.empty);
+    return;
+  }
+  const switched=gseLoaded!==e.id||gseLoadedKind!==k;gseLoaded=e.id;gseLoadedKind=k;
+  if(!document.getElementById('gse-doc-bar').children.length){richBar('gse-doc-bar','gse-doc');richBar('gse-fb-bar','gse-fb');}
+  const act=document.activeElement,T=(id,t)=>{document.getElementById(id).textContent=t;};
+  const setV=(id,v)=>{const el=document.getElementById(id);if(switched||act!==el)el.value=v||'';};
+  setV('gse-title',e.title);setV('gse-date',e.date);setV('gse-task',e.task);setV('gse-mins',e.mins);setV('gse-src',e.src);setV('gse-mark',e.mark);setV('gse-prompt',e.prompt);
+  document.getElementById('gse-mins-f').hidden=sample;document.getElementById('gse-src-f').hidden=!sample;
+  document.getElementById('gse-title').placeholder='Untitled '+K.one;
+  gseGrow();
+  T('gse-crumb',e.title||'Untitled '+K.one);T('gse-crumb-list',K.name);T('gse-fb-h',K.fbH);T('gse-fb-sub',K.fbSub);T('gse-jump-fb',K.fbH);
+  T('gse-rail-h',K.rail);T('gse-rail-new','+ '+K.newL);T('gse-del-l','Delete this '+K.one);
+  const ed=document.getElementById('gse-doc'),fb=document.getElementById('gse-fb');
+  ed.dataset.ph=K.ph;fb.dataset.ph=K.fbPh;
+  if(switched||act!==ed)ed.innerHTML=richHTML(e.body||'');
+  if(switched||act!==fb)fb.innerHTML=richHTML(e.fb||'');
+  if(switched){docStatus('gse-doc','');docStatus('gse-fb','');}
+  gseWords();
+  document.getElementById('gse-crit').innerHTML=gsCritNow()||'<p style="color:var(--muted)">No marking criteria written yet. Add them under Section 2, Notes and criteria.</p>';
+  const others=g[k].filter(x=>x.id===e.id||!gseBlank(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  T('gse-rail-n',others.length||'');
+  document.getElementById('gse-rail-list').innerHTML=others.map(x=>`<div class="doc-row ${x.id===e.id?'cur':''} ${hasContent(x.fb||'')?'has':''}" onclick="openGsEssay('${x.id}')" title="${esc(x.title||'Untitled '+K.one)}"><span class="dot"></span><span class="nm">${esc(x.title)||'Untitled '+K.one}</span></div>`).join('');
+}
 let gsSig='';
 function renderGamsat(){
   const box=document.getElementById('gs-weeks');if(!box)return;
   document.getElementById('gs-tabs').innerHTML=GS_TABS.map(([k,l])=>`<button class="seg-b ${gsTab===k?'active':''}" onclick="setGsTab('${k}')">${l}</button>`).join('');
-  const notesTab=/^s[123]$/.test(gsTab);
+  const essaysOn=gsTab==='s2'&&!!GSE[gsS2View],notesTab=/^s[123]$/.test(gsTab)&&!essaysOn;
   document.getElementById('gs-plan').hidden=gsTab!=='plan';document.getElementById('gs-cards').hidden=gsTab!=='cards';document.getElementById('gs-secnotes').hidden=!notesTab;
+  document.getElementById('gs-essays').hidden=!essaysOn;
+  const s2bar=document.getElementById('gs-s2bar');s2bar.hidden=gsTab!=='s2'||(essaysOn&&!!gsEssay());
+  if(!s2bar.hidden){const cnt=k=>gamsat()[k].filter(x=>!gseBlank(x)).length||'';
+    document.getElementById('gs-s2tabs').innerHTML=[['notes','Notes and criteria',''],['essays','Practice essays',cnt('essays')],['samples','Sample essays',cnt('samples')]].map(([k,l,c])=>`<button class="seg-b ${gsS2View===k?'active':''}" onclick="setGsS2View('${k}')">${l}<span class="n">${c}</span></button>`).join('');}
   if(gsTab==='cards')renderFc();
   if(notesTab)renderGsNotes();
+  if(essaysOn)renderGsEssays();
   const g=gamsat(),cur=mondayStr(new Date());
   // countdown
   const di=document.getElementById('gs-date');if(document.activeElement!==di)di.value=g.date;
@@ -3866,6 +4119,7 @@ function docFlush(fieldId){
   if(fieldId==='bk-ctx')saveBookContext(richVal('bk-ctx'));
   else if(fieldId==='bp-doc')saveBjjDoc();else if(fieldId==='cp-doc')saveChessDoc();else if(fieldId==='chess-doc')saveChess();
   else if(fieldId==='gsn-doc')saveGsNote();else if(fieldId==='gsn-crit')saveGsCrit();
+  else if(fieldId==='gse-doc')saveGsEssay();else if(fieldId==='gse-fb')saveGsEssayFb();
   else saveBibleDoc(fieldId);
   if(pending)docStatus(fieldId,'Saved ✓',true);
 }
