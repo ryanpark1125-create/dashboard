@@ -354,14 +354,16 @@
   [data-c="g"]{--an-bg:rgba(40,185,125,.28);--an-ink:#0e9f76}
   [data-c="y"]{--an-bg:rgba(240,200,40,.40);--an-ink:#a07a06}
   [data-c="o"]{--an-bg:rgba(240,150,60,.34);--an-ink:#c2631a}
-  #gse-doc{counter-reset:an}
-  #gse-doc mark[data-an]::after{counter-increment:an;content:counter(an);font-family:var(--mono);font-size:9.5px;font-weight:800;line-height:1;vertical-align:super;margin-left:2px;color:var(--an-ink)}
+  .an-ed{counter-reset:an}
+  .an-ed mark[data-an]::after{counter-increment:an;content:counter(an);font-family:var(--mono);font-size:9.5px;font-weight:800;line-height:1;vertical-align:super;margin-left:2px;color:var(--an-ink)}
   mark[data-an].an-flash{outline:2px solid var(--an-ink);outline-offset:1px}
   .gse-meta{flex-wrap:wrap;row-gap:8px}
   .an-add{display:inline-flex;align-items:center;gap:6px}
   .an-dot{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--an-ink);background:var(--an-bg);padding:0;flex:none;transition:transform .12s}
   .an-dot:hover{transform:scale(1.18)}
-  #gse-an-hint{color:var(--red)}
+  .an-hint{color:var(--red)}
+  .an-hint:empty{display:none}
+  @media(max-width:1000px){.an-box{display:none}}
   .an-card{display:flex;align-items:flex-start;gap:8px;padding:9px 8px 9px 10px;border-radius:10px;background:var(--an-bg);border-left:3px solid var(--an-ink);margin-bottom:7px;cursor:pointer;transition:box-shadow .15s}
   .an-card:last-child{margin-bottom:0}
   .an-card.flash{box-shadow:0 0 0 2px var(--an-ink)}
@@ -1529,30 +1531,24 @@
               <textarea class="gse-prompt" id="gse-prompt" rows="1" placeholder="Prompt: the comments or theme you are responding to"
                 oninput="gseGrow();gseMetaTouch()" onblur="saveGsEssayMeta()"></textarea>
               <div class="doc-meta gse-meta"><span id="gse-sub"></span>
-                <span class="an-add" title="Select words in the essay, then pick a colour to highlight them and add a comment">Annotate
-                  <button type="button" class="an-dot" data-c="o" onmousedown="gseAnnotate(event,'o')" aria-label="Orange highlight"></button>
-                  <button type="button" class="an-dot" data-c="b" onmousedown="gseAnnotate(event,'b')" aria-label="Blue highlight"></button>
-                  <button type="button" class="an-dot" data-c="r" onmousedown="gseAnnotate(event,'r')" aria-label="Red highlight"></button>
-                  <button type="button" class="an-dot" data-c="g" onmousedown="gseAnnotate(event,'g')" aria-label="Green highlight"></button>
-                  <button type="button" class="an-dot" data-c="y" onmousedown="gseAnnotate(event,'y')" aria-label="Yellow highlight"></button></span>
-                <span id="gse-an-hint"></span><span class="doc-save" id="gse-doc-save"></span></div>
+                <span class="an-add" data-ed="gse-doc"></span><span class="an-hint" id="gse-doc-an-hint"></span><span class="doc-save" id="gse-doc-save"></span></div>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-doc-bar"></div>
-                <div class="rich-in page doc-body short" id="gse-doc" contenteditable="true" data-ph="Write your essay here."
+                <div class="rich-in page doc-body short an-ed" id="gse-doc" contenteditable="true" data-ph="Write your essay here."
                   oninput="gseWords();docTouch('gse-doc')" onkeydown="richKey(event,'gse-doc')" onblur="docFlush('gse-doc')"></div></div>
-              <div class="an-flow" id="gse-an-flow"></div>
+              <div class="an-flow" id="gse-doc-an-flow"></div>
               <h2 class="gsn-h" id="gse-fb-h">Feedback</h2>
               <div class="doc-meta"><span id="gse-fb-sub"></span><span class="doc-save" id="gse-fb-save"></span></div>
               <details class="doc-ctx"><summary><span class="t">Marking criteria</span><span class="h" id="gse-crit-from">from your Essay A notes</span></summary>
-                <div class="gse-crit doc-body rt" id="gse-crit"></div></details>
+                <div class="gse-crit doc-body rt" id="gse-crit" data-an-ro="crit"></div></details>
               <details class="doc-ctx"><summary><span class="t" id="gse-psy-t">Section A Psychometrics</span><span class="h" id="gse-psy-from">from your Essay A notes</span></summary>
-                <div class="gse-crit doc-body rt" id="gse-psy"></div></details>
+                <div class="gse-crit doc-body rt" id="gse-psy" data-an-ro="psy"></div></details>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-fb-bar"></div>
                 <div class="rich-in page doc-body gsn-crit" id="gse-fb" contenteditable="true" data-ph="Strengths, weaknesses, and one thing to do differently in the next essay."
                   oninput="docTouch('gse-fb')" onkeydown="richKey(event,'gse-fb')" onblur="docFlush('gse-fb')"></div></div>
               <button class="btn ghost sm gse-del gse-del-m" onclick="deleteGsEssay()"><svg class="ico"><use href="#i-trash"/></svg> Delete</button>
             </div></article>
             <aside class="doc-rail" id="gse-rail">
-              <div class="doc-box" id="gse-an-box" hidden><div class="doc-box-h">Annotations <span id="gse-an-n"></span></div><div id="gse-an-rail"></div></div>
+              <div class="doc-box an-box" id="gse-doc-an-box" hidden><div class="doc-box-h">Annotations <span id="gse-doc-an-n"></span></div><div id="gse-doc-an-rail"></div></div>
               <div class="doc-box"><div class="doc-box-h">On this page</div>
                 <div class="doc-row" onclick="document.getElementById('gse-title').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Essay</span></div>
                 <div class="doc-row" onclick="document.getElementById('gse-fb-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm" id="gse-jump-fb">Feedback</span></div></div>
@@ -1567,24 +1563,27 @@
         <div class="doc-wrap">
           <article class="doc-main"><div class="doc-col">
             <h1 class="doc-title" id="gsn-title"></h1>
-            <div class="doc-meta"><span id="gsn-sub"></span><span class="doc-save" id="gsn-doc-save"></span></div>
+            <div class="doc-meta gse-meta"><span id="gsn-sub"></span><span class="an-add" data-ed="gsn-doc"></span><span class="an-hint" id="gsn-doc-an-hint"></span><span class="doc-save" id="gsn-doc-save"></span></div>
             <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-doc-bar"></div>
-              <div class="rich-in page doc-body" id="gsn-doc" contenteditable="true" data-ph="Start writing. # makes a heading, - a bullet, > a quote."
+              <div class="rich-in page doc-body an-ed" id="gsn-doc" contenteditable="true" data-ph="Start writing. # makes a heading, - a bullet, > a quote."
                 oninput="buildTOC('gsn-doc','gsn-toc');docTouch('gsn-doc')" onkeydown="richKey(event,'gsn-doc')" onblur="docFlush('gsn-doc')"></div></div>
+            <div class="an-flow" id="gsn-doc-an-flow"></div>
             <div id="gsn-crit-wrap" hidden>
               <h2 class="gsn-h" id="gsn-crit-h">Marking criteria</h2>
-              <div class="doc-meta"><span>What Section 2 writing is marked on. Edit it to suit.</span><span class="doc-save" id="gsn-crit-save"></span></div>
+              <div class="doc-meta gse-meta"><span>What Section 2 writing is marked on. Edit it to suit.</span><span class="an-add" data-ed="gsn-crit"></span><span class="an-hint" id="gsn-crit-an-hint"></span><span class="doc-save" id="gsn-crit-save"></span></div>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-crit-bar"></div>
-                <div class="rich-in page doc-body gsn-crit" id="gsn-crit" contenteditable="true" data-ph="The criteria your essays are marked on, and your own checklist."
+                <div class="rich-in page doc-body gsn-crit an-ed" id="gsn-crit" contenteditable="true" data-ph="The criteria your essays are marked on, and your own checklist."
                   oninput="docTouch('gsn-crit')" onkeydown="richKey(event,'gsn-crit')" onblur="docFlush('gsn-crit')"></div></div>
+              <div class="an-flow" id="gsn-crit-an-flow"></div>
               <h2 class="gsn-h" id="gsn-psy-h">Section A Psychometrics</h2>
-              <div class="doc-meta"><span id="gsn-psy-sub"></span>
+              <div class="doc-meta gse-meta"><span id="gsn-psy-sub"></span><span class="an-add" data-ed="gsn-psy"></span><span class="an-hint" id="gsn-psy-an-hint"></span>
                 <button type="button" class="gsn-imp" onclick="document.getElementById('gsn-file').click()" title="Fill this section from a notes file saved on this device">Import from file</button>
                 <input type="file" id="gsn-file" accept="application/json,.json" class="hidden" onchange="gsNotesImport(event)">
                 <span class="doc-save" id="gsn-psy-save"></span></div>
               <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-psy-bar"></div>
-                <div class="rich-in page doc-body gsn-crit" id="gsn-psy" contenteditable="true" data-ph="Your notes on Section A psychometrics."
+                <div class="rich-in page doc-body gsn-crit an-ed" id="gsn-psy" contenteditable="true" data-ph="Your notes on Section A psychometrics."
                   oninput="docTouch('gsn-psy')" onkeydown="richKey(event,'gsn-psy')" onblur="docFlush('gsn-psy')"></div></div>
+              <div class="an-flow" id="gsn-psy-an-flow"></div>
             </div>
           </div></article>
           <aside class="doc-rail">
@@ -1592,6 +1591,9 @@
               <div class="doc-row" onclick="document.getElementById('gsn-title').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Notes</span></div>
               <div class="doc-row" onclick="document.getElementById('gsn-crit-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Marking criteria</span></div>
               <div class="doc-row" onclick="document.getElementById('gsn-psy-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm" id="gsn-jump-psy">Section A Psychometrics</span></div></div>
+            <div class="doc-box an-box" id="gsn-doc-an-box" hidden><div class="doc-box-h">Annotations <span id="gsn-doc-an-n"></span></div><div id="gsn-doc-an-rail"></div></div>
+            <div class="doc-box an-box" id="gsn-crit-an-box" hidden><div class="doc-box-h">Annotations · criteria <span id="gsn-crit-an-n"></span></div><div id="gsn-crit-an-rail"></div></div>
+            <div class="doc-box an-box" id="gsn-psy-an-box" hidden><div class="doc-box-h">Annotations · psychometrics <span id="gsn-psy-an-n"></span></div><div id="gsn-psy-an-rail"></div></div>
             <div class="doc-box toc-empty"><div class="doc-box-h">Contents</div>
               <div class="toc bare" id="gsn-toc" style="display:none"></div>
               <div class="doc-none">Headings you add with #, ## or ### show up here as links.</div></div>
@@ -3175,7 +3177,7 @@ const GS_SECS=[[1,'Section 1','Reasoning in humanities and social sciences'],[2,
 const GS_TABS=[['plan','Plan'],['cards','Flashcards'],['s1','Section 1 notes'],['s2','Section 2 notes'],['s3','Section 3 notes']];
 let gsTab=localStorage.getItem(KEY+'_gsTab');if(!GS_TABS.some(t=>t[0]===gsTab))gsTab='plan';
 function setGsTab(t){if(!GS_TABS.some(x=>x[0]===t))return;
-  if(gsNoteSec&&/^s[123]$/.test(gsTab)){saveGsNote();saveGsCrit();saveGsPsy();} // keep anything typed in the last second before the page changes
+  gsnFlush(); // keep anything typed in the last second before the page changes
   gseFlush();
   gsTab=t;localStorage.setItem(KEY+'_gsTab',t);renderGamsat();window.scrollTo(0,0);}
 const FC_NEW_PER_DAY=20,FC_STEPS=[1,10]; // learning steps, in minutes
@@ -3405,22 +3407,37 @@ const gsS2Set=(b,k,v)=>{const g=gamsat();if(b)gsS2B()[k]=v;else if(k==='notes')g
 const gsCritOf=b=>{const c=gsS2Get(b,'crit');return c===undefined?sanitizeHTML(GS_CRIT_DEFAULT).trim():(typeof c==='string'?c:'');};
 const gsCritNow=()=>gsCritOf(gsNoteB);
 const gsPsyOf=b=>{const v=gsS2Get(b,'psy');return typeof v==='string'?v:'';};
-function saveGsNote(){
-  const g=gamsat(),n=gsNoteSec;if(!n)return;
+function saveGsNote(quiet){
+  const g=gamsat(),n=gsNoteSec;if(!n)return false;
   const v=richVal('gsn-doc'),cur=(n===2?gsS2Get(gsNoteB,'notes'):g.secNotes[n])||'';
-  if(v===cur||(!hasContent(v)&&!cur))return;
-  const nv=hasContent(v)?v:'';if(n===2)gsS2Set(gsNoteB,'notes',nv);else g.secNotes[n]=nv;save();
+  if(v===cur||(!hasContent(v)&&!cur))return false;
+  const nv=hasContent(v)?v:'';if(n===2)gsS2Set(gsNoteB,'notes',nv);else g.secNotes[n]=nv;if(quiet!==true)save();return true;
 }
-function saveGsCrit(){
-  if(gsNoteSec!==2)return;
-  const v=richVal('gsn-crit');if(v===gsCritNow())return;
-  gsS2Set(gsNoteB,'crit',hasContent(v)?v:'');save();
+function saveGsCrit(quiet){
+  if(gsNoteSec!==2)return false;
+  const v=richVal('gsn-crit');if(v===gsCritNow())return false;
+  gsS2Set(gsNoteB,'crit',hasContent(v)?v:'');if(quiet!==true)save();return true;
 }
-function saveGsPsy(){
-  if(gsNoteSec!==2)return;
+function saveGsPsy(quiet){
+  if(gsNoteSec!==2)return false;
   const v=richVal('gsn-psy'),cur=gsPsyOf(gsNoteB);
-  if(v===cur||(!hasContent(v)&&!cur))return;
-  gsS2Set(gsNoteB,'psy',hasContent(v)?v:'');save();
+  if(v===cur||(!hasContent(v)&&!cur))return false;
+  gsS2Set(gsNoteB,'psy',hasContent(v)?v:'');if(quiet!==true)save();return true;
+}
+// comments on highlighted text in the notes, kept per page and block: '1:doc', '2:crit', '2b:psy'…
+const gsnAnnKey=blk=>!gsNoteSec||(blk!=='doc'&&gsNoteSec!==2)?'':gsNoteSec+(gsNoteSec===2&&gsNoteB?'b':'')+':'+blk;
+function gsnAnn(blk,mk,key){
+  const g=gamsat(),k=key||gsnAnnKey(blk);if(!k)return null;
+  if(!g.noteAnn||typeof g.noteAnn!=='object'||Array.isArray(g.noteAnn)){if(!mk)return null;g.noteAnn={};}
+  if(mk&&(!g.noteAnn[k]||typeof g.noteAnn[k]!=='object'))g.noteAnn[k]={};
+  return g.noteAnn[k]&&typeof g.noteAnn[k]==='object'?g.noteAnn[k]:null;
+}
+// keep what is in the notes editors, and drop comments whose highlight has been deleted
+function gsnFlush(){
+  if(!gsNoteSec||document.getElementById('gs-secnotes').hidden)return;
+  const d=anCommit(),a=saveGsNote(true),b=saveGsCrit(true),c=saveGsPsy(true);
+  const p=['gsn-doc','gsn-crit','gsn-psy'].map(anPrune).some(Boolean);
+  if(a||b||c||d||p)save();
 }
 /* Fill a notes section from a file: {"type":"dashboard-notes","target":"s2psy","html":"…"} (s2bpsy for Essay B). The file stays on this device. */
 function gsNotesImport(ev){
@@ -3461,6 +3478,7 @@ function renderGsNotes(){
   if(n===2){document.getElementById('gsn-psy-sub').textContent=wordsLabel(wordCount(gsPsyOf(b)));
     const pn='Section '+(b?'B':'A')+' Psychometrics';document.getElementById('gsn-psy-h').textContent=pn;document.getElementById('gsn-jump-psy').textContent=pn;
     pe.dataset.ph='Your notes on Section '+(b?'B':'A')+' psychometrics.';}
+  anBars();['gsn-doc','gsn-crit','gsn-psy'].forEach(ed=>anRender(ed,switched));
 }
 /* ---- Practice essays and sample essays: two subpages of Section 2 that share one layout.
    Each is a sortable table; an essay opens as a page with the text and a second section underneath
@@ -3486,7 +3504,7 @@ const gseCur=()=>gseLoaded?(gamsat()[gseLoadedKind]||[]).find(x=>x.id===gseLoade
 const gseBlank=e=>!e.title&&!e.prompt&&!e.mins&&!e.src&&!e.mark&&!hasContent(e.body||'')&&!hasContent(e.fb||'');
 const gseSetOpen=id=>{gsEssayId=id||'';localStorage.setItem(KEY+'_gsEssay',gsEssayId);};
 function setGsS2View(v){
-  if(gsNoteSec===2&&!GSE[gsS2View]){saveGsNote();saveGsCrit();saveGsPsy();}
+  gsnFlush();
   gseFlush();
   v=GSE[v]||v==='notesB'?v:'notes';if(v!==gsS2View)gseSetOpen('');
   gsS2View=v;localStorage.setItem(KEY+'_gsS2',v);
@@ -3498,8 +3516,8 @@ function setGsS2View(v){
 function gseFlush(){
   if(!gseLoaded)return;
   ['gse-doc','gse-fb'].forEach(f=>{clearTimeout(docTimers[f]);delete docTimers[f];});
-  const at=document.activeElement,d=!!(at&&at.classList&&at.classList.contains('an-t')&&gseAnSave(at.dataset.an,at,true));
-  const a=saveGsEssayMeta(true),b=saveGsEssay(true),c=saveGsEssayFb(true),p=gseAnPrune();
+  const d=anCommit();
+  const a=saveGsEssayMeta(true),b=saveGsEssay(true),c=saveGsEssayFb(true),p=anPrune('gse-doc');
   if(a||b||c||d||p)schedulePersist();
 }
 let gsePersistT=0;
@@ -3560,100 +3578,133 @@ function saveGsEssayFb(quiet){
   if(v===cur||(!hasContent(v)&&!cur))return false;
   e.fb=hasContent(v)?v:'';if(quiet!==true)save();return true;
 }
-/* ---- annotations: select words in the essay, pick a colour, and write a comment beside them.
-   The highlight lives in the essay text as <mark data-an="id">; the comment is kept in e.ann[id]. ---- */
+/* ---- annotations: select words, pick a colour, and write a comment beside them. Works in the essay editor
+   and in the GAMSAT notes editors. The highlight lives in the text as <mark data-an="id">; the comment is
+   kept in a store {id:{c,t}} that each editor supplies. ---- */
 const AN_COLS=['o','b','r','g','y'];
-const gseMarks=()=>[...document.querySelectorAll('#gse-doc mark[data-an]')];
-let gseAnHintT=0;
-function gseAnHint(t){const h=document.getElementById('gse-an-hint');if(!h)return;h.textContent=t;clearTimeout(gseAnHintT);gseAnHintT=setTimeout(()=>{h.textContent='';},3200);}
-function gseAnnotate(ev,c){
+const AN={ // editor id → is it in use, where its comments live, and how to write its text back into the saved data
+  'gse-doc':{on:()=>!!gseCur(),store:mk=>{const e=gseCur();if(!e)return null;if(mk&&(!e.ann||typeof e.ann!=='object'))e.ann={};return e.ann&&typeof e.ann==='object'?e.ann:null;},commit:()=>saveGsEssay(true)},
+  'gsn-doc':{on:()=>!!gsNoteSec,store:mk=>gsnAnn('doc',mk),commit:()=>saveGsNote(true)},
+  'gsn-crit':{on:()=>gsNoteSec===2,store:mk=>gsnAnn('crit',mk),commit:()=>saveGsCrit(true)},
+  'gsn-psy':{on:()=>gsNoteSec===2,store:mk=>gsnAnn('psy',mk),commit:()=>saveGsPsy(true)}};
+const anMarks=ed=>[...document.querySelectorAll('#'+ed+' mark[data-an]')];
+const anIds=ed=>anMarks(ed).map(m=>[m.getAttribute('data-an')||'',m.getAttribute('data-c')||'o'])
+  .filter((x,i,l)=>/^[a-z0-9]{1,24}$/i.test(x[0])&&AN_COLS.includes(x[1])&&l.findIndex(y=>y[0]===x[0])===i);
+const anHintT={};
+function anHint(ed,t){const h=document.getElementById(ed+'-an-hint');if(!h)return;h.textContent=t;clearTimeout(anHintT[ed]);anHintT[ed]=setTimeout(()=>{h.textContent='';},3200);}
+// the row of colour dots above each editor
+function anBars(){
+  document.querySelectorAll('.an-add[data-ed]:empty').forEach(b=>{const ed=b.dataset.ed;
+    b.title='Select some words, then pick a colour to highlight them and add a comment';
+    b.innerHTML='Annotate'+[['o','Orange'],['b','Blue'],['r','Red'],['g','Green'],['y','Yellow']].map(([c,n])=>`<button type="button" class="an-dot" data-c="${c}" onmousedown="anAdd(event,'${ed}','${c}')" aria-label="${n} highlight"></button>`).join('');});
+}
+function anAdd(ev,ed,c){
   ev.preventDefault(); // keep the selection while pressing the colour
-  const e=gseCur(),ed=document.getElementById('gse-doc'),sel=getSelection();if(!e)return;
-  if(!sel.rangeCount||sel.isCollapsed||!ed.contains(sel.anchorNode)||!ed.contains(sel.focusNode))return gseAnHint('Select some words in the essay first.');
+  const cx=AN[ed],box=document.getElementById(ed),sel=getSelection();if(!cx||!box||!cx.on())return;
+  if(!sel.rangeCount||sel.isCollapsed||!box.contains(sel.anchorNode)||!box.contains(sel.focusNode))return anHint(ed,'Select some words in the text first.');
   const r=sel.getRangeAt(0),el=n=>n.nodeType===1?n:n.parentElement;
   const blk=n=>el(n).closest('p,li,h1,h2,h3,blockquote,td,th,div');
-  if(blk(r.startContainer)!==blk(r.endContainer))return gseAnHint('Keep the selection inside one paragraph.');
-  if(el(r.startContainer).closest('mark[data-an]')||el(r.endContainer).closest('mark[data-an]')||r.cloneContents().querySelector('mark[data-an]'))return gseAnHint('That overlaps another annotation.');
-  if(!r.toString().trim())return gseAnHint('Select some words in the essay first.');
+  if(blk(r.startContainer)!==blk(r.endContainer))return anHint(ed,'Keep the selection inside one paragraph.');
+  if(el(r.startContainer).closest('mark[data-an]')||el(r.endContainer).closest('mark[data-an]')||r.cloneContents().querySelector('mark[data-an]'))return anHint(ed,'That overlaps another annotation.');
+  if(!r.toString().trim())return anHint(ed,'Select some words in the text first.');
+  const st=cx.store(true);if(!st)return;
+  anCommit();
   const id=uid(),m=document.createElement('mark');m.setAttribute('data-an',id);m.setAttribute('data-c',AN_COLS.includes(c)?c:'o');
   m.appendChild(r.extractContents());r.insertNode(m);sel.removeAllRanges();
-  if(!e.ann||typeof e.ann!=='object')e.ann={};e.ann[id]={c:m.getAttribute('data-c'),t:''};
-  clearTimeout(docTimers['gse-doc']);delete docTimers['gse-doc'];
-  ed.blur();saveGsEssay(true);save();
-  const card=[...document.querySelectorAll('.an-t[data-an="'+id+'"]')].find(x=>x.offsetParent);if(card)card.focus();
+  st[id]={c:m.getAttribute('data-c'),t:''};
+  clearTimeout(docTimers[ed]);delete docTimers[ed];
+  box.blur();cx.commit();save();anRender(ed,true);
+  const card=[...document.querySelectorAll('.an-t[data-ed="'+ed+'"][data-an="'+id+'"]')].find(x=>x.offsetParent);if(card)card.focus();
 }
-function gseAnSave(id,node,quiet){
-  const e=gseCur();if(!e||!node)return false;if(!e.ann||typeof e.ann!=='object')e.ann={};
+function anSave(ed,id,node,quiet){
+  const cx=AN[ed];if(!cx||!node||!cx.on())return false;
+  const m=anMarks(ed).find(x=>x.getAttribute('data-an')===id),had=cx.store(false);
+  if(!m&&!(had&&had[id]))return false; // its highlight is gone
+  const st=cx.store(true);if(!st)return false;
   const t=plainText(node.innerHTML).trim()?sanitizeHTML(node.innerHTML).trim():'';
-  const m=gseMarks().find(x=>x.getAttribute('data-an')===id);if(!m&&!e.ann[id])return false; // its highlight is gone
-  const a=e.ann[id]||(e.ann[id]={c:m.getAttribute('data-c'),t:''});
+  const a=st[id]||(st[id]={c:m.getAttribute('data-c'),t:''});
   if((a.t||'')===t)return false;
   a.t=t;if(quiet!==true)save();return true;
 }
-// keep a comment that is still being typed before the list is rebuilt
-function gseAnCommit(skip){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('an-t')&&a.dataset.an!==skip)gseAnSave(a.dataset.an,a,true);}
-let gseAnT=0;
-function gseAnTouch(id,node){clearTimeout(gseAnT);gseAnT=setTimeout(()=>{if(document.body.contains(node))gseAnSave(id,node);},1500);}
-function gseAnColour(ev,id){
-  ev.stopPropagation();const e=gseCur();if(!e)return;gseAnCommit();
-  const ms=gseMarks().filter(x=>x.getAttribute('data-an')===id);if(!ms.length)return;
+// keep a comment that is still being typed before its list is rebuilt
+function anCommit(skipEd,skipId){
+  const a=document.activeElement;
+  if(a&&a.classList&&a.classList.contains('an-t')&&!(a.dataset.ed===skipEd&&a.dataset.an===skipId))return anSave(a.dataset.ed,a.dataset.an,a,true);
+  return false;
+}
+let anT=0;
+function anTouch(ed,id,node){clearTimeout(anT);anT=setTimeout(()=>{if(document.body.contains(node))anSave(ed,id,node);},1500);}
+function anColour(ev,ed,id){
+  ev.stopPropagation();const cx=AN[ed];if(!cx||!cx.on())return;anCommit();
+  const ms=anMarks(ed).filter(x=>x.getAttribute('data-an')===id);if(!ms.length)return;
   const c=AN_COLS[(AN_COLS.indexOf(ms[0].getAttribute('data-c'))+1)%AN_COLS.length];
-  ms.forEach(m=>m.setAttribute('data-c',c));if(!e.ann)e.ann={};(e.ann[id]||(e.ann[id]={t:''})).c=c;
-  saveGsEssay(true);save();gseAnRender(true);
+  ms.forEach(m=>m.setAttribute('data-c',c));const st=cx.store(true);if(st)(st[id]||(st[id]={t:''})).c=c;
+  cx.commit();save();anRender(ed,true);
 }
-function gseAnDelete(ev,id){
-  ev.stopPropagation();const e=gseCur();if(!e)return;
-  if(e.ann&&e.ann[id]&&e.ann[id].t&&!confirm('Remove this annotation? The words stay in the essay.'))return;
-  gseAnCommit(id);clearTimeout(gseAnT);
-  gseMarks().filter(x=>x.getAttribute('data-an')===id).forEach(m=>{while(m.firstChild)m.parentNode.insertBefore(m.firstChild,m);m.remove();});
-  if(e.ann)delete e.ann[id];
-  document.getElementById('gse-doc').normalize();saveGsEssay(true);save();gseAnRender(true);
+function anDelete(ev,ed,id){
+  ev.stopPropagation();const cx=AN[ed];if(!cx||!cx.on())return;
+  const st=cx.store(false);
+  if(st&&st[id]&&st[id].t&&!confirm('Remove this annotation? The words stay in the text.'))return;
+  anCommit(ed,id);clearTimeout(anT);
+  anMarks(ed).filter(x=>x.getAttribute('data-an')===id).forEach(m=>{while(m.firstChild)m.parentNode.insertBefore(m.firstChild,m);m.remove();});
+  if(st)delete st[id];
+  document.getElementById(ed).normalize();cx.commit();save();anRender(ed,true);
 }
-// comments whose highlight has been deleted from the essay are dropped when the essay is closed
-function gseAnPrune(){
-  const e=gseCur();if(!e||!e.ann)return false;
-  const ids=new Set(gseMarks().map(m=>m.getAttribute('data-an')));let cut=false;
-  Object.keys(e.ann).forEach(id=>{if(!ids.has(id)){delete e.ann[id];cut=true;}});return cut;
+// comments whose highlight has been deleted from the text are dropped when the page is left
+function anPrune(ed){
+  const cx=AN[ed];if(!cx||!cx.on())return false;
+  const st=cx.store(false);if(!st)return false;
+  const ids=new Set(anMarks(ed).map(m=>m.getAttribute('data-an')));let cut=false;
+  Object.keys(st).forEach(id=>{if(!ids.has(id)){delete st[id];cut=true;}});return cut;
 }
-function gseAnFlash(node,cls){if(!node)return;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),1100);}
-function gseAnGo(id,soft){ // from a comment to its highlight (soft: only when the comments sit beside the essay)
-  const m=gseMarks().find(x=>x.getAttribute('data-an')===id);if(!m)return;
-  if(soft&&!document.getElementById('gse-rail').offsetParent)return;
-  m.scrollIntoView({behavior:'smooth',block:'center'});gseAnFlash(m,'an-flash');
+function anFlash(node,cls){if(!node)return;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),1100);}
+function anGo(ed,id,soft){ // from a comment to its highlight (soft: only when the comments sit beside the text)
+  const m=anMarks(ed).find(x=>x.getAttribute('data-an')===id);if(!m)return;
+  if(soft&&!document.getElementById(ed+'-an-rail').offsetParent)return;
+  m.scrollIntoView({behavior:'smooth',block:'center'});anFlash(m,'an-flash');
 }
-function gseAnPopClose(){const p=document.getElementById('an-pop');if(p)p.remove();}
-function gseAnShow(m){ // from a highlight to its comment: the card beside the essay, or a small pop-up on a narrow screen
-  const id=m.getAttribute('data-an'),e=gseCur();if(!e)return;
-  const card=[...document.querySelectorAll('#gse-an-rail .an-card')].find(x=>x.dataset.an===id);
-  if(card&&card.offsetParent){card.scrollIntoView({behavior:'smooth',block:'nearest'});gseAnFlash(card,'flash');return;}
-  gseAnPopClose();
-  const a=(e.ann||{})[id]||{},n=gseMarks().map(x=>x.getAttribute('data-an')).filter((x,i,l)=>l.indexOf(x)===i).indexOf(id)+1;
-  const p=document.createElement('div');p.id='an-pop';p.setAttribute('data-c',m.getAttribute('data-c')||'o');
-  p.innerHTML=`<b class="n">${n}</b>${a.t?sanitizeHTML(a.t):'<span style="color:var(--muted)">No comment yet. Add one in the list under the essay.</span>'}`;
-  document.body.appendChild(p);gseAnPopY=scrollY;
+function anPopClose(){const p=document.getElementById('an-pop');if(p)p.remove();}
+let anPopY=0;
+function anPop(m,st,n,readOnly){ // a small pop-up with the comment, beside the highlight
+  anPopClose();
+  const a=(st||{})[m.getAttribute('data-an')]||{};
+  const p=document.createElement('div');p.id='an-pop';p.setAttribute('data-c',AN_COLS.includes(m.getAttribute('data-c'))?m.getAttribute('data-c'):'o');
+  p.innerHTML=`<b class="n">${n}</b>${a.t?sanitizeHTML(a.t):'<span style="color:var(--muted)">'+(readOnly?'No comment written for this highlight.':'No comment yet. Add one in the list under the text.')+'</span>'}`;
+  document.body.appendChild(p);anPopY=scrollY;
   const r=m.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left))+'px';
   p.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';
 }
+function anShow(ed,m){ // from a highlight to its comment: the card beside the text, or a pop-up on a narrow screen
+  const cx=AN[ed],id=m.getAttribute('data-an');if(!cx||!cx.on())return;
+  const card=[...document.querySelectorAll('#'+ed+'-an-rail .an-card')].find(x=>x.dataset.an===id);
+  if(card&&card.offsetParent){card.scrollIntoView({behavior:'smooth',block:'nearest'});anFlash(card,'flash');return;}
+  anPop(m,cx.store(false),anIds(ed).findIndex(x=>x[0]===id)+1);
+}
 document.addEventListener('click',ev=>{
-  const m=ev.target.closest&&ev.target.closest('#gse-doc mark[data-an]');
-  if(m){gseAnShow(m);return;}
-  if(!(ev.target.closest&&ev.target.closest('#an-pop')))gseAnPopClose();
+  const m=ev.target.closest&&ev.target.closest('mark[data-an]');
+  if(m){
+    const box=m.closest('.an-ed,[data-an-ro]');
+    if(box&&AN[box.id]){anShow(box.id,m);return;}
+    if(box&&box.dataset.anRo){ // the read-only copy of the criteria or psychometrics on an essay page
+      const e=gsEssay(),blk=box.dataset.anRo,ids=[...box.querySelectorAll('mark[data-an]')].map(x=>x.getAttribute('data-an')).filter((x,i,l)=>l.indexOf(x)===i);
+      anPop(m,gsnAnn(blk,false,(e&&e.task==='B'?'2b':'2')+':'+blk),ids.indexOf(m.getAttribute('data-an'))+1,true);return;
+    }
+  }
+  if(!(ev.target.closest&&ev.target.closest('#an-pop')))anPopClose();
 });
-let gseAnPopY=0;
-window.addEventListener('scroll',()=>{if(Math.abs(scrollY-gseAnPopY)>40)gseAnPopClose();},{passive:true}); // close once the page has really moved
-function gseAnRender(force){
-  const e=gseCur(),rail=document.getElementById('gse-an-rail'),flow=document.getElementById('gse-an-flow');if(!e||!rail||!flow)return;
+window.addEventListener('scroll',()=>{if(Math.abs(scrollY-anPopY)>40)anPopClose();},{passive:true}); // close once the page has really moved
+function anRender(ed,force){
+  const cx=AN[ed],rail=document.getElementById(ed+'-an-rail'),flow=document.getElementById(ed+'-an-flow'),box=document.getElementById(ed+'-an-box');if(!cx||!rail||!flow||!box)return;
   const act=document.activeElement;
-  if(!force&&act&&act.classList&&act.classList.contains('an-t'))return; // a comment is being typed
-  const ids=gseMarks().map(m=>[m.getAttribute('data-an'),m.getAttribute('data-c')||'o']).filter((x,i,l)=>l.findIndex(y=>y[0]===x[0])===i);
-  const ann=e.ann||{};
-  const cards=ids.map(([id,c],i)=>`<div class="an-card" data-c="${c}" data-an="${id}" onclick="gseAnGo('${id}')">
-    <button class="an-n" title="Change colour" onclick="gseAnColour(event,'${id}')">${i+1}</button>
-    <div class="an-t" contenteditable="true" data-an="${id}" data-ph="Write a comment" onclick="event.stopPropagation()" onfocus="gseAnGo('${id}',true)" oninput="gseAnTouch('${id}',this)" onblur="gseAnSave('${id}',this)">${ann[id]&&ann[id].t?sanitizeHTML(ann[id].t):''}</div>
-    <button class="doc-x" title="Remove annotation" onclick="gseAnDelete(event,'${id}')">×</button></div>`).join('');
+  if(!force&&act&&act.classList&&act.classList.contains('an-t')&&act.dataset.ed===ed)return; // a comment is being typed
+  const ids=cx.on()?anIds(ed):[],st=(ids.length&&cx.store(false))||{};
+  const cards=ids.map(([id,c],i)=>`<div class="an-card" data-c="${c}" data-an="${id}" onclick="anGo('${ed}','${id}')">
+    <button class="an-n" title="Change colour" onclick="anColour(event,'${ed}','${id}')">${i+1}</button>
+    <div class="an-t" contenteditable="true" data-ed="${ed}" data-an="${id}" data-ph="Write a comment" onclick="event.stopPropagation()" onfocus="anGo('${ed}','${id}',true)" oninput="anTouch('${ed}','${id}',this)" onblur="anSave('${ed}','${id}',this)">${st[id]&&st[id].t?sanitizeHTML(st[id].t):''}</div>
+    <button class="doc-x" title="Remove annotation" onclick="anDelete(event,'${ed}','${id}')">×</button></div>`).join('');
   rail.innerHTML=cards;flow.innerHTML=cards?`<div class="an-flow-h">Annotations</div>${cards}`:'';
-  document.getElementById('gse-an-box').hidden=!ids.length;document.getElementById('gse-an-n').textContent=ids.length||'';
+  box.hidden=!ids.length;const n=document.getElementById(ed+'-an-n');if(n)n.textContent=ids.length||'';
 }
 /* Add essays from a file. The file holds {"type":"dashboard-essays","kind":"samples","essays":[…]} and stays on this device. */
 function gseImport(ev){
@@ -3741,7 +3792,7 @@ function renderGsEssays(){
   if(switched||act!==ed)ed.innerHTML=richHTML(e.body||'');
   if(switched||act!==fb)fb.innerHTML=richHTML(e.fb||'');
   if(switched){docStatus('gse-doc','');docStatus('gse-fb','');}
-  gseWords();gseAnRender(switched);
+  gseWords();anBars();anRender('gse-doc',switched);
   const tb=e.task==='B',tl=tb?'B':'A'; // a Task B essay is marked against the Essay B notes; anything else against Essay A
   T('gse-crit-from','from your Essay '+tl+' notes');T('gse-psy-from','from your Essay '+tl+' notes');T('gse-psy-t','Section '+tl+' Psychometrics');
   document.getElementById('gse-crit').innerHTML=gsCritOf(tb)||'<p style="color:var(--muted)">No marking criteria written yet. Add them under Section 2, Essay '+tl+'.</p>';
