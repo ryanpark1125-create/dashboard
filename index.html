@@ -310,7 +310,7 @@
   .gsn-h{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:38px 0 0;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:16px}
   .doc-body.rich-in.page.gsn-crit{min-height:160px}
   .doc-body.rich-in.page.short{min-height:30vh}
-  #gsn-title,#gsn-psy-h,#gsn-ideas-h{scroll-margin-top:16px}
+  #gsn-title,#gsn-psy-h{scroll-margin-top:16px}
   .gsn-imp{border:none;background:none;font:inherit;color:var(--accent);padding:0;cursor:pointer}
   .gsn-imp:hover{text-decoration:underline}
   .gse-crit table{font-size:12.5px}
@@ -1584,24 +1584,16 @@
                 <div class="rich-in page doc-body gsn-crit an-ed" id="gsn-psy" contenteditable="true" data-ph="Your notes on Section A psychometrics."
                   oninput="docTouch('gsn-psy')" onkeydown="richKey(event,'gsn-psy')" onblur="docFlush('gsn-psy')"></div></div>
               <div class="an-flow" id="gsn-psy-an-flow"></div>
-              <h2 class="gsn-h" id="gsn-ideas-h">Ideas to cover</h2>
-              <div class="doc-meta gse-meta"><span id="gsn-ideas-sub"></span><span class="an-add" data-ed="gsn-ideas"></span><span class="an-hint" id="gsn-ideas-an-hint"></span><span class="doc-save" id="gsn-ideas-save"></span></div>
-              <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gsn-ideas-bar"></div>
-                <div class="rich-in page doc-body gsn-crit an-ed" id="gsn-ideas" contenteditable="true" data-ph="Themes, arguments, examples and thinkers to have ready."
-                  oninput="docTouch('gsn-ideas')" onkeydown="richKey(event,'gsn-ideas')" onblur="docFlush('gsn-ideas')"></div></div>
-              <div class="an-flow" id="gsn-ideas-an-flow"></div>
             </div>
           </div></article>
           <aside class="doc-rail">
             <div class="doc-box" id="gsn-jump" hidden><div class="doc-box-h">On this page</div>
               <div class="doc-row" onclick="document.getElementById('gsn-title').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Notes</span></div>
               <div class="doc-row" onclick="document.getElementById('gsn-crit-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Marking criteria</span></div>
-              <div class="doc-row" onclick="document.getElementById('gsn-psy-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm" id="gsn-jump-psy">Section A Psychometrics</span></div>
-              <div class="doc-row" onclick="document.getElementById('gsn-ideas-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm">Ideas to cover</span></div></div>
+              <div class="doc-row" onclick="document.getElementById('gsn-psy-h').scrollIntoView({behavior:'smooth',block:'start'})"><span class="dot"></span><span class="nm" id="gsn-jump-psy">Section A Psychometrics</span></div></div>
             <div class="doc-box an-box" id="gsn-doc-an-box" hidden><div class="doc-box-h">Annotations <span id="gsn-doc-an-n"></span></div><div id="gsn-doc-an-rail"></div></div>
             <div class="doc-box an-box" id="gsn-crit-an-box" hidden><div class="doc-box-h">Annotations · criteria <span id="gsn-crit-an-n"></span></div><div id="gsn-crit-an-rail"></div></div>
             <div class="doc-box an-box" id="gsn-psy-an-box" hidden><div class="doc-box-h">Annotations · psychometrics <span id="gsn-psy-an-n"></span></div><div id="gsn-psy-an-rail"></div></div>
-            <div class="doc-box an-box" id="gsn-ideas-an-box" hidden><div class="doc-box-h">Annotations · ideas <span id="gsn-ideas-an-n"></span></div><div id="gsn-ideas-an-rail"></div></div>
             <div class="doc-box toc-empty"><div class="doc-box-h">Contents</div>
               <div class="toc bare" id="gsn-toc" style="display:none"></div>
               <div class="doc-none">Headings you add with #, ## or ### show up here as links.</div></div>
@@ -3141,7 +3133,15 @@ function gamsat(){
   if(typeof g.date!=='string')g.date='';if(!g.weeks||typeof g.weeks!=='object')g.weeks={};
   if(!Array.isArray(g.tests))g.tests=[];if(typeof g.notes!=='string')g.notes='';
   if(!g.secNotes||typeof g.secNotes!=='object')g.secNotes={};
-  if(!Array.isArray(g.essays))g.essays=[];if(!Array.isArray(g.samples))g.samples=[];return g;
+  if(!Array.isArray(g.essays))g.essays=[];if(!Array.isArray(g.samples))g.samples=[];
+  // "Ideas to cover" began as a block on each essay page and is now one page of its own: carry Essay B's block and the comments across
+  const words=v=>typeof v==='string'&&!!v.replace(/<[^>]*>/g,'').trim();
+  if(g.s2b&&typeof g.s2b==='object'&&'ideas' in g.s2b){
+    if(words(g.s2b.ideas))g.s2ideas=(words(g.s2ideas)?g.s2ideas+'<h2>Essay B</h2>':'')+g.s2b.ideas;
+    delete g.s2b.ideas;}
+  if(g.noteAnn&&typeof g.noteAnn==='object'&&(g.noteAnn['2:ideas']||g.noteAnn['2b:ideas'])){
+    g.noteAnn['2i:doc']=Object.assign({},g.noteAnn['2i:doc'],g.noteAnn['2:ideas'],g.noteAnn['2b:ideas']);delete g.noteAnn['2:ideas'];delete g.noteAnn['2b:ideas'];}
+  return g;
 }
 function setGamsatDate(v){gamsat().date=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';save();}
 function setGamsatWeek(k,v){const g=gamsat();v=String(v||'').trim().slice(0,400);if(v)g.weeks[k]=v;else delete g.weeks[k];save();}
@@ -3407,40 +3407,37 @@ const GS_CRIT_DEFAULT=`<p>Each piece of writing is assessed on two things.</p>
 <h3>My checklist</h3><ul><li>Does the essay answer the comments in front of me?</li><li>Is there one clear line of thought from start to finish?</li><li>Have I gone beyond the obvious point?</li></ul>`;
 let gsNoteSec=0; // the section whose notes are in the editor now
 let gsNoteB=false; // Section 2 only: the editors hold Essay B's notes rather than Essay A's
+let gsNoteI=false; // Section 2 only: the page is "Ideas to cover" (one editor, no criteria or psychometrics)
 /* Section 2 notes come in two sets, Essay A and Essay B, each with notes, marking criteria and psychometrics.
    Essay A keeps the original fields (secNotes[2], s2criteria, s2psy); Essay B lives in s2b. */
 const gsS2B=()=>{const g=gamsat();if(!g.s2b||typeof g.s2b!=='object'||Array.isArray(g.s2b))g.s2b={};return g.s2b;};
-const gsS2Get=(b,k)=>{const g=gamsat();return b?gsS2B()[k]:(k==='notes'?g.secNotes[2]:k==='crit'?g.s2criteria:k==='ideas'?g.s2ideas:g.s2psy);};
-const gsS2Set=(b,k,v)=>{const g=gamsat();if(b)gsS2B()[k]=v;else if(k==='notes')g.secNotes[2]=v;else if(k==='crit')g.s2criteria=v;else if(k==='ideas')g.s2ideas=v;else g.s2psy=v;};
+const gsS2Get=(b,k)=>{const g=gamsat();return b?gsS2B()[k]:(k==='notes'?g.secNotes[2]:k==='crit'?g.s2criteria:g.s2psy);};
+const gsS2Set=(b,k,v)=>{const g=gamsat();if(b)gsS2B()[k]=v;else if(k==='notes')g.secNotes[2]=v;else if(k==='crit')g.s2criteria=v;else g.s2psy=v;};
+// what the main editor holds: a section's notes, Essay A's or Essay B's notes, or the Ideas page (kept in s2ideas)
+const gsDocGet=()=>{const g=gamsat(),n=gsNoteSec,v=n===2?(gsNoteI?g.s2ideas:gsS2Get(gsNoteB,'notes')):g.secNotes[n];return typeof v==='string'?v:'';};
+const gsDocSet=v=>{const g=gamsat(),n=gsNoteSec;if(n===2){if(gsNoteI)g.s2ideas=v;else gsS2Set(gsNoteB,'notes',v);}else g.secNotes[n]=v;};
 const gsCritOf=b=>{const c=gsS2Get(b,'crit');return c===undefined?sanitizeHTML(GS_CRIT_DEFAULT).trim():(typeof c==='string'?c:'');};
 const gsCritNow=()=>gsCritOf(gsNoteB);
 const gsPsyOf=b=>{const v=gsS2Get(b,'psy');return typeof v==='string'?v:'';};
-const gsIdeasOf=b=>{const v=gsS2Get(b,'ideas');return typeof v==='string'?v:'';};
 function saveGsNote(quiet){
   const g=gamsat(),n=gsNoteSec;if(!n)return false;
-  const v=richVal('gsn-doc'),cur=(n===2?gsS2Get(gsNoteB,'notes'):g.secNotes[n])||'';
+  const v=richVal('gsn-doc'),cur=gsDocGet();
   if(v===cur||(!hasContent(v)&&!cur))return false;
-  const nv=hasContent(v)?v:'';if(n===2)gsS2Set(gsNoteB,'notes',nv);else g.secNotes[n]=nv;if(quiet!==true)save();return true;
+  gsDocSet(hasContent(v)?v:'');if(quiet!==true)save();return true;
 }
 function saveGsCrit(quiet){
-  if(gsNoteSec!==2)return false;
+  if(gsNoteSec!==2||gsNoteI)return false;
   const v=richVal('gsn-crit');if(v===gsCritNow())return false;
   gsS2Set(gsNoteB,'crit',hasContent(v)?v:'');if(quiet!==true)save();return true;
 }
 function saveGsPsy(quiet){
-  if(gsNoteSec!==2)return false;
+  if(gsNoteSec!==2||gsNoteI)return false;
   const v=richVal('gsn-psy'),cur=gsPsyOf(gsNoteB);
   if(v===cur||(!hasContent(v)&&!cur))return false;
   gsS2Set(gsNoteB,'psy',hasContent(v)?v:'');if(quiet!==true)save();return true;
 }
-function saveGsIdeas(quiet){
-  if(gsNoteSec!==2)return false;
-  const v=richVal('gsn-ideas'),cur=gsIdeasOf(gsNoteB);
-  if(v===cur||(!hasContent(v)&&!cur))return false;
-  gsS2Set(gsNoteB,'ideas',hasContent(v)?v:'');if(quiet!==true)save();return true;
-}
-// comments on highlighted text in the notes, kept per page and block: '1:doc', '2:crit', '2b:psy'…
-const gsnAnnKey=blk=>!gsNoteSec||(blk!=='doc'&&gsNoteSec!==2)?'':gsNoteSec+(gsNoteSec===2&&gsNoteB?'b':'')+':'+blk;
+// comments on highlighted text in the notes, kept per page and block: '1:doc', '2:crit', '2b:psy', '2i:doc' (Ideas)…
+const gsnAnnKey=blk=>!gsNoteSec||(blk!=='doc'&&(gsNoteSec!==2||gsNoteI))?'':gsNoteSec+(gsNoteSec===2?(gsNoteI?'i':gsNoteB?'b':''):'')+':'+blk;
 function gsnAnn(blk,mk,key){
   const g=gamsat(),k=key||gsnAnnKey(blk);if(!k)return null;
   if(!g.noteAnn||typeof g.noteAnn!=='object'||Array.isArray(g.noteAnn)){if(!mk)return null;g.noteAnn={};}
@@ -3450,9 +3447,9 @@ function gsnAnn(blk,mk,key){
 // keep what is in the notes editors, and drop comments whose highlight has been deleted
 function gsnFlush(){
   if(!gsNoteSec||document.getElementById('gs-secnotes').hidden)return;
-  const d=anCommit(),a=saveGsNote(true),b=saveGsCrit(true),c=saveGsPsy(true),i=saveGsIdeas(true);
-  const p=['gsn-doc','gsn-crit','gsn-psy','gsn-ideas'].map(anPrune).some(Boolean);
-  if(a||b||c||i||d||p)save();
+  const d=anCommit(),a=saveGsNote(true),b=saveGsCrit(true),c=saveGsPsy(true);
+  const p=['gsn-doc','gsn-crit','gsn-psy'].map(anPrune).some(Boolean);
+  if(a||b||c||d||p)save();
 }
 /* Fill a notes section from a file: {"type":"dashboard-notes","target":"s2psy","html":"…"} (s2bpsy for Essay B). The file stays on this device. */
 function gsNotesImport(ev){
@@ -3461,7 +3458,7 @@ function gsNotesImport(ev){
   rd.onload=()=>{
     let d;try{d=JSON.parse(rd.result);}catch(x){return alert('That file could not be read. It needs to be a notes file made for this dashboard.');}
     if(!d||d.type!=='dashboard-notes'||(d.target!=='s2psy'&&d.target!=='s2bpsy')||typeof d.html!=='string')return alert('That is not a notes file for this section.');
-    if(gsNoteSec!==2)return;
+    if(gsNoteSec!==2||gsNoteI)return;
     const forB=d.target==='s2bpsy';
     if(forB!==gsNoteB)return alert('That file is for Essay '+(forB?'B':'A')+'. Open the Essay '+(forB?'B':'A')+' page and import it there.');
     const v=sanitizeHTML(d.html).trim();if(!hasContent(v))return alert('That file has nothing in it.');
@@ -3476,27 +3473,25 @@ function gsNotesImport(ev){
 function renderGsNotes(){
   const el=document.getElementById('gsn-doc');if(!el)return;
   const g=gamsat(),n=Number(gsTab.slice(1)),sec=GS_SECS.find(x=>x[0]===n);if(!sec)return;
-  const b=n===2&&gsS2View==='notesB',switched=gsNoteSec!==n||gsNoteB!==b;gsNoteSec=n;gsNoteB=b;
-  const body=(n===2?gsS2Get(b,'notes'):g.secNotes[n])||'';
-  document.getElementById('gsn-title').textContent=n===2?'Essay '+(b?'B':'A')+' notes':sec[1]+' notes';
-  if(!document.getElementById('gsn-doc-bar').children.length){richBar('gsn-doc-bar','gsn-doc');richBar('gsn-crit-bar','gsn-crit');richBar('gsn-psy-bar','gsn-psy');richBar('gsn-ideas-bar','gsn-ideas');}
+  const b=n===2&&gsS2View==='notesB',ideas=n===2&&gsS2View==='ideas',switched=gsNoteSec!==n||gsNoteB!==b||gsNoteI!==ideas;gsNoteSec=n;gsNoteB=b;gsNoteI=ideas;
+  const body=gsDocGet(),two=n===2&&!ideas; // two: an essay page, with criteria and psychometrics under the notes
+  document.getElementById('gsn-title').textContent=ideas?'Ideas to cover':n===2?'Essay '+(b?'B':'A')+' notes':sec[1]+' notes';
+  el.dataset.ph=ideas?'Themes, arguments, examples and thinkers to have ready. # makes a heading, - a bullet.':'Start writing. # makes a heading, - a bullet, > a quote.';
+  if(!document.getElementById('gsn-doc-bar').children.length){richBar('gsn-doc-bar','gsn-doc');richBar('gsn-crit-bar','gsn-crit');richBar('gsn-psy-bar','gsn-psy');}
   if(switched||document.activeElement!==el)el.innerHTML=richHTML(body);
   buildTOC('gsn-doc','gsn-toc');
-  document.getElementById('gsn-sub').textContent=(n===2?(b?'Task B · personal and social issues':'Task A · socio-cultural issues'):sec[2])+' · '+wordsLabel(wordCount(body));
-  if(switched){document.getElementById('gsn-doc-save').textContent='';document.getElementById('gsn-crit-save').textContent='';document.getElementById('gsn-psy-save').textContent='';document.getElementById('gsn-ideas-save').textContent='';}
-  document.getElementById('gsn-crit-wrap').hidden=n!==2;document.getElementById('gsn-jump').hidden=n!==2;
-  el.classList.toggle('short',n===2); // leave room for the marking criteria below
+  document.getElementById('gsn-sub').textContent=(ideas?'Section 2 · written communication':n===2?(b?'Task B · personal and social issues':'Task A · socio-cultural issues'):sec[2])+' · '+wordsLabel(wordCount(body));
+  if(switched){document.getElementById('gsn-doc-save').textContent='';document.getElementById('gsn-crit-save').textContent='';document.getElementById('gsn-psy-save').textContent='';}
+  document.getElementById('gsn-crit-wrap').hidden=!two;document.getElementById('gsn-jump').hidden=!two;
+  el.classList.toggle('short',two); // leave room for the marking criteria below
   const ce=document.getElementById('gsn-crit');
-  if(n===2&&(switched||document.activeElement!==ce))ce.innerHTML=gsCritNow();
+  if(two&&(switched||document.activeElement!==ce))ce.innerHTML=gsCritNow();
   const pe=document.getElementById('gsn-psy');
-  if(n===2&&(switched||document.activeElement!==pe))pe.innerHTML=richHTML(gsPsyOf(b));
-  if(n===2){document.getElementById('gsn-psy-sub').textContent=wordsLabel(wordCount(gsPsyOf(b)));
+  if(two&&(switched||document.activeElement!==pe))pe.innerHTML=richHTML(gsPsyOf(b));
+  if(two){document.getElementById('gsn-psy-sub').textContent=wordsLabel(wordCount(gsPsyOf(b)));
     const pn='Section '+(b?'B':'A')+' Psychometrics';document.getElementById('gsn-psy-h').textContent=pn;document.getElementById('gsn-jump-psy').textContent=pn;
     pe.dataset.ph='Your notes on Section '+(b?'B':'A')+' psychometrics.';}
-  const ie=document.getElementById('gsn-ideas');
-  if(n===2&&(switched||document.activeElement!==ie))ie.innerHTML=richHTML(gsIdeasOf(b));
-  if(n===2)document.getElementById('gsn-ideas-sub').textContent=wordsLabel(wordCount(gsIdeasOf(b)));
-  anBars();['gsn-doc','gsn-crit','gsn-psy','gsn-ideas'].forEach(ed=>anRender(ed,switched));
+  anBars();['gsn-doc','gsn-crit','gsn-psy'].forEach(ed=>anRender(ed,switched));
 }
 /* ---- Practice essays and sample essays: two subpages of Section 2 that share one layout.
    Each is a sortable table; an essay opens as a page with the text and a second section underneath
@@ -3510,7 +3505,7 @@ const GSE={
     fbH:'Notes',fbSub:'Why this essay works: structure, ideas and phrases worth borrowing.',
     fbPh:'What it does well, how it is built, and what to use in your own essays.',
     empty:'No sample essays yet. Press Add sample to keep a strong essay to learn from.'}};
-let gsS2View=localStorage.getItem(KEY+'_gsS2');if(gsS2View!=='essays'&&gsS2View!=='samples'&&gsS2View!=='notesB')gsS2View='notes'; // notes = Essay A, notesB = Essay B
+let gsS2View=localStorage.getItem(KEY+'_gsS2');if(!['essays','samples','notesB','ideas'].includes(gsS2View))gsS2View='notes'; // notes = Essay A, notesB = Essay B, ideas = Ideas to cover
 let gsEssayId=localStorage.getItem(KEY+'_gsEssay')||''; // the essay open now ('' = the table)
 let gseLoaded='',gseLoadedKind=''; // the essay whose text is in the editors
 let gseSort={k:'date',dir:-1};
@@ -3524,7 +3519,7 @@ const gseSetOpen=id=>{gsEssayId=id||'';localStorage.setItem(KEY+'_gsEssay',gsEss
 function setGsS2View(v){
   gsnFlush();
   gseFlush();
-  v=GSE[v]||v==='notesB'?v:'notes';if(v!==gsS2View)gseSetOpen('');
+  v=GSE[v]||v==='notesB'||v==='ideas'?v:'notes';if(v!==gsS2View)gseSetOpen('');
   gsS2View=v;localStorage.setItem(KEY+'_gsS2',v);
   if(gsTab!=='s2'){gsTab='s2';localStorage.setItem(KEY+'_gsTab','s2');}
   if(gsePrune())save();else renderGamsat();
@@ -3603,9 +3598,8 @@ const AN_COLS=['o','b','r','g','y'];
 const AN={ // editor id → is it in use, where its comments live, and how to write its text back into the saved data
   'gse-doc':{on:()=>!!gseCur(),store:mk=>{const e=gseCur();if(!e)return null;if(mk&&(!e.ann||typeof e.ann!=='object'))e.ann={};return e.ann&&typeof e.ann==='object'?e.ann:null;},commit:()=>saveGsEssay(true)},
   'gsn-doc':{on:()=>!!gsNoteSec,store:mk=>gsnAnn('doc',mk),commit:()=>saveGsNote(true)},
-  'gsn-crit':{on:()=>gsNoteSec===2,store:mk=>gsnAnn('crit',mk),commit:()=>saveGsCrit(true)},
-  'gsn-psy':{on:()=>gsNoteSec===2,store:mk=>gsnAnn('psy',mk),commit:()=>saveGsPsy(true)},
-  'gsn-ideas':{on:()=>gsNoteSec===2,store:mk=>gsnAnn('ideas',mk),commit:()=>saveGsIdeas(true)}};
+  'gsn-crit':{on:()=>gsNoteSec===2&&!gsNoteI,store:mk=>gsnAnn('crit',mk),commit:()=>saveGsCrit(true)},
+  'gsn-psy':{on:()=>gsNoteSec===2&&!gsNoteI,store:mk=>gsnAnn('psy',mk),commit:()=>saveGsPsy(true)}};
 const anMarks=ed=>[...document.querySelectorAll('#'+ed+' mark[data-an]')];
 const anIds=ed=>anMarks(ed).map(m=>[m.getAttribute('data-an')||'',m.getAttribute('data-c')||'o'])
   .filter((x,i,l)=>/^[a-z0-9]{1,24}$/i.test(x[0])&&AN_COLS.includes(x[1])&&l.findIndex(y=>y[0]===x[0])===i);
@@ -3829,7 +3823,7 @@ function renderGamsat(){
   document.getElementById('gs-essays').hidden=!essaysOn;
   const s2bar=document.getElementById('gs-s2bar');s2bar.hidden=gsTab!=='s2'||(essaysOn&&!!gsEssay());
   if(!s2bar.hidden){const cnt=k=>gamsat()[k].filter(x=>!gseBlank(x)).length||'';
-    document.getElementById('gs-s2tabs').innerHTML=[['notes','Essay A',''],['notesB','Essay B',''],['essays','Practice essays',cnt('essays')],['samples','Sample essays',cnt('samples')]].map(([k,l,c])=>`<button class="seg-b ${gsS2View===k?'active':''}" onclick="setGsS2View('${k}')">${l}<span class="n">${c}</span></button>`).join('');}
+    document.getElementById('gs-s2tabs').innerHTML=[['notes','Essay A',''],['notesB','Essay B',''],['ideas','Ideas to cover',''],['essays','Practice essays',cnt('essays')],['samples','Sample essays',cnt('samples')]].map(([k,l,c])=>`<button class="seg-b ${gsS2View===k?'active':''}" onclick="setGsS2View('${k}')">${l}<span class="n">${c}</span></button>`).join('');}
   if(gsTab==='cards')renderFc();
   if(notesTab)renderGsNotes();
   if(essaysOn)renderGsEssays();
@@ -4412,7 +4406,7 @@ function docFlush(fieldId){
   const pending=!!docTimers[fieldId];clearTimeout(docTimers[fieldId]);delete docTimers[fieldId];
   if(fieldId==='bk-ctx')saveBookContext(richVal('bk-ctx'));
   else if(fieldId==='bp-doc')saveBjjDoc();else if(fieldId==='cp-doc')saveChessDoc();else if(fieldId==='chess-doc')saveChess();
-  else if(fieldId==='gsn-doc')saveGsNote();else if(fieldId==='gsn-crit')saveGsCrit();else if(fieldId==='gsn-psy')saveGsPsy();else if(fieldId==='gsn-ideas')saveGsIdeas();
+  else if(fieldId==='gsn-doc')saveGsNote();else if(fieldId==='gsn-crit')saveGsCrit();else if(fieldId==='gsn-psy')saveGsPsy();
   else if(fieldId==='gse-doc')saveGsEssay();else if(fieldId==='gse-fb')saveGsEssayFb();
   else saveBibleDoc(fieldId);
   if(pending)docStatus(fieldId,'Saved ✓',true);
