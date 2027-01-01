@@ -3712,7 +3712,13 @@ const GSE_TASKS={A:'Task A',B:'Task B'};
 const gseKind=()=>gsS2View==='samples'?'samples':'essays';
 const gsEssay=()=>gamsat()[gseKind()].find(x=>x.id===gsEssayId);
 const gseCur=()=>gseLoaded?(gamsat()[gseLoadedKind]||[]).find(x=>x.id===gseLoaded):null;
-const gseBlank=e=>!e.title&&!e.prompt&&!e.mins&&!e.src&&!e.mark&&!hasContent(e.body||'')&&!hasContent(e.fb||'')&&!hasContent(e.plan||'');
+// starting text of the Planning section in every new practice essay
+const GSE_PLAN_TPL='<p><b>Comment chosen:</b>&nbsp;</p><p><b>Loose word</b> (the word the comment leaves undefined):&nbsp;</p><p><b>Split</b> (its two meanings):&nbsp;</p><p><b>Test</b> (where the comment holds, where it fails, and why)</p><ul><li>True of:&nbsp;</li><li>False of:&nbsp;</li></ul><p><b>Contention</b> (one statement: condition, limit, setting or false choice):&nbsp;</p><p><b>Body 1</b> (first half of the contention)</p><ul><li>Point:&nbsp;</li><li>Example (who, where, when):&nbsp;</li><li>What it shows:&nbsp;</li><li>Idea or thinker:&nbsp;</li></ul><p><b>Body 2</b> (second half, the twist)</p><ul><li>Point:&nbsp;</li><li>Example (who, where, when):&nbsp;</li><li>What it shows:&nbsp;</li><li>Objection a marker would raise, and my answer:&nbsp;</li></ul><p><b>Hook:</b>&nbsp;</p><p><b>Closing line</b> (returns to the hook):&nbsp;</p>';
+const gsePlanTxt=v=>plainText(v||'').replace(/[\s\u00a0]+/g,' ').trim();
+let gsePlanTplTxt='';
+// a plan that is still just the template counts as empty, so an untouched new essay is cleared away like before
+const gsePlanEmpty=v=>!hasContent(v||'')||gsePlanTxt(v)===(gsePlanTplTxt||(gsePlanTplTxt=gsePlanTxt(GSE_PLAN_TPL)));
+const gseBlank=e=>!e.title&&!e.prompt&&!e.mins&&!e.src&&!e.mark&&!hasContent(e.body||'')&&!hasContent(e.fb||'')&&gsePlanEmpty(e.plan);
 const gseSetOpen=id=>{gsEssayId=id||'';localStorage.setItem(KEY+'_gsEssay',gsEssayId);};
 function setGsS2View(v){
   gsnFlush();
@@ -3748,6 +3754,7 @@ function closeGsEssay(){openGsEssay('');}
 function newGsEssay(){
   gseFlush();if(!GSE[gsS2View]){gsS2View='essays';localStorage.setItem(KEY+'_gsS2','essays');}
   const e={id:uid(),title:'',date:todayStr(),task:'',mins:'',src:'',mark:'',prompt:'',body:'',fb:'',words:0};
+  if(gseKind()==='essays')e.plan=GSE_PLAN_TPL;
   gamsat()[gseKind()].push(e);gseSetOpen(e.id);gsePrune();
   save();window.scrollTo(0,0);
   const t=document.getElementById('gse-title');if(t)t.focus();
