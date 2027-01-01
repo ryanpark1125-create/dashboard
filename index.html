@@ -1541,7 +1541,7 @@
                 oninput="gseGrow();gseMetaTouch()" onblur="saveGsEssayMeta()"></textarea>
               <div id="gse-plan-wrap">
                 <h2 class="gsn-h gse-h" id="gse-plan-h">Planning</h2>
-                <div class="doc-meta"><span>Your contention, the point of each paragraph and the examples you will use, before you start writing.</span><span class="doc-save" id="gse-plan-save"></span></div>
+                <div class="doc-meta" style="flex-wrap:wrap"><span>Your contention, the point of each paragraph and the examples you will use, before you start writing.</span><button class="btn ghost sm" id="gse-plan-tpl" style="white-space:nowrap" onclick="gsePlanInsert()" hidden>Insert template</button><span class="doc-save" id="gse-plan-save"></span></div>
                 <div class="rich doc-editor"><div class="rich-bar doc-bar" id="gse-plan-bar"></div>
                   <div class="rich-in page doc-body gsn-crit" id="gse-plan" contenteditable="true" data-ph="Contention. Body 1. Body 2. The other side you will acknowledge. How you will end."
                     oninput="docTouch('gse-plan')" onkeydown="richKey(event,'gse-plan')" onblur="docFlush('gse-plan')"></div></div>
@@ -3820,6 +3820,11 @@ function saveGsEssayPlan(quiet){
   if(v===cur||(!hasContent(v)&&!cur))return false;
   e.plan=hasContent(v)?v:'';if(quiet!==true)save();return true;
 }
+// puts the planning template into a practice essay whose Planning section is empty (one made before the template existed, or cleared)
+function gsePlanInsert(){
+  const e=gseCur(),el=document.getElementById('gse-plan');if(!e||gseLoadedKind!=='essays'||hasContent(richVal('gse-plan')))return;
+  el.innerHTML=GSE_PLAN_TPL;saveGsEssayPlan();
+}
 function saveGsEssayFb(quiet){
   const e=gseCur();if(!e)return false;
   const v=richVal('gse-fb'),cur=e.fb||'';
@@ -4043,6 +4048,7 @@ function renderGsEssays(){
   const pl=document.getElementById('gse-plan');
   document.getElementById('gse-plan-wrap').hidden=sample;document.getElementById('gse-jump-plan').hidden=sample;
   if(switched||act!==pl)pl.innerHTML=sample?'':richHTML(e.plan||'');
+  document.getElementById('gse-plan-tpl').hidden=sample||hasContent(e.plan||'');
   if(switched){docStatus('gse-doc','');docStatus('gse-fb','');docStatus('gse-plan','');}
   gseWords();anBars();anRender('gse-doc',switched);
   const tb=e.task==='B',tl=tb?'B':'A'; // a Task B essay is marked against the Essay B notes; anything else against Essay A
