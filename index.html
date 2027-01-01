@@ -3376,8 +3376,14 @@ const FC_SEED=[
   {id:"seed-s3-c-alkene",v:2,deck:"Section 3: Chemistry",type:'cloze',text:"Alkenes contain a {{c1::C=C double bond}}, end in {{c2::-ene}}, and have the general formula {{c3::CnH2n}}.",extra:"Unsaturated. Alkynes have a triple bond and end in -yne."},
   {id:"seed-s3-c-alcohol",v:2,deck:"Section 3: Chemistry",type:'cloze',text:"Alcohols contain the {{c1::hydroxyl group, –OH}}, and end in {{c2::-ol}}.",extra:""},
   {id:"seed-s3-c-acid",v:2,deck:"Section 3: Chemistry",type:'cloze',text:"Carboxylic acids contain the {{c1::carboxyl group, –COOH}}, and end in {{c2::-oic acid}}.",extra:"They are weak acids: the –COOH hydrogen is the one donated."},
+  // Section 2 (v:3): the four shapes a thesis can take
+  {id:"seed-s2-t-condition",v:3,deck:"Section 2: Writing",type:'cloze',text:"Thesis shape: {{c1::Condition}}.\nPattern: X is true, {{c2::but only when Y}}.",extra:"Example (envy): useful when it is admitted, harmful when it is hidden."},
+  {id:"seed-s2-t-limit",v:3,deck:"Section 2: Writing",type:'cloze',text:"Thesis shape: {{c1::Limit}}.\nPattern: X is true {{c2::up to a point, then it reverses}}.",extra:"Example (regret): regret is useful once; held onto, it does harm."},
+  {id:"seed-s2-t-setting",v:3,deck:"Section 2: Writing",type:'cloze',text:"Thesis shape: {{c1::Setting}}.\nPattern: X is true {{c2::for some people or places, and false for others}}.",extra:"Example (boredom): a boring life is safe where danger is real, and costly where safety is already given."},
+  {id:"seed-s2-t-false",v:3,deck:"Section 2: Writing",type:'cloze',text:"Thesis shape: {{c1::False choice}}.\nPattern: the comment sets A against B, and {{c2::the answer is both}}.",extra:"Example (language): a common tongue added to the world’s languages, not traded for them."},
+  {id:"seed-s2-t-four",v:3,deck:"Section 2: Writing",type:'basic',front:"Name the four shapes a thesis can take, with the pattern for each.",back:"<b>Condition:<\/b> X is true, but only when Y.<br><b>Limit:<\/b> X is true up to a point, then it reverses.<br><b>Setting:<\/b> X is true for some people or places, and false for others.<br><b>False choice:<\/b> the comment sets A against B, and the answer is both.<br>When stuck, try all four and keep the one that gives two clear body paragraphs."},
 ];
-const FC_SEED_V=2; // raise with each new batch of starter cards: a batch is added once, so cards the user deletes stay deleted
+const FC_SEED_V=3; // raise with each new batch of starter cards: a batch is added once, so cards the user deletes stay deleted
 function fc(){
   const g=gamsat();if(!g.fc||typeof g.fc!=='object')g.fc={};const f=g.fc;
   if(!Array.isArray(f.notes))f.notes=[];if(!f.sched||typeof f.sched!=='object')f.sched={};
