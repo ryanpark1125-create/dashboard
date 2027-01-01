@@ -1259,6 +1259,7 @@
   <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M15.5 10l-2.5 2 2.5 2"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></symbol>
   <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M14 10h4M14 13.5h4"/></symbol>
+  <symbol id="i-med" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.6-1.4A3.8 3.8 0 0 1 17.5 18z"/><path d="M9 13.5l2 2 4-4"/></symbol>
 </defs></svg>
@@ -1280,6 +1281,7 @@
     <button class="nav-item sub" data-nav="omfs"><svg class="ico"><use href="#i-folder"/></svg>OMFS logbook</button>
     <button class="nav-item sub" data-nav="refs"><svg class="ico"><use href="#i-idcard"/></svg>OMFS referees</button>
     <button class="nav-item sub" data-nav="gamsat"><svg class="ico"><use href="#i-flag"/></svg>GAMSAT</button>
+    <button class="nav-item sub" data-nav="medicine"><svg class="ico"><use href="#i-med"/></svg>Medicine</button>
     <button class="nav-item" data-nav="hobbies"><svg class="ico"><use href="#i-spark"/></svg>Hobbies</button>
     <button class="nav-item sub" data-nav="bjj"><svg class="ico"><use href="#i-belt"/></svg>BJJ</button>
     <button class="nav-item sub" data-nav="bible"><svg class="ico"><use href="#i-book"/></svg>Bible</button>
@@ -1655,6 +1657,27 @@
     </section>
 
     <!-- UNI · NOTES -->
+    <!-- MEDICINE -->
+    <section class="section" id="sec-medicine">
+      <div class="doc-top">
+        <div class="doc-crumbs"><button onclick="nav('uni')">Uni</button><i>/</i><b>Medicine</b></div>
+      </div>
+      <div class="doc-wrap">
+        <article class="doc-main"><div class="doc-col">
+          <h1 class="doc-title">Medicine</h1>
+          <div class="doc-meta"><span id="med-sub"></span><span class="doc-save" id="med-doc-save"></span></div>
+          <div class="rich doc-editor"><div class="rich-bar doc-bar" id="med-doc-bar"></div>
+            <div class="rich-in page doc-body" id="med-doc" contenteditable="true" data-ph="Start writing. # makes a heading, - a bullet, > a quote."
+              oninput="buildTOC('med-doc','med-toc');docTouch('med-doc')" onkeydown="richKey(event,'med-doc')" onblur="docFlush('med-doc')"></div></div>
+        </div></article>
+        <aside class="doc-rail">
+          <div class="doc-box toc-empty"><div class="doc-box-h">Contents</div>
+            <div class="toc bare" id="med-toc" style="display:none"></div>
+            <div class="doc-none">Headings you add with #, ## or ### show up here as links.</div></div>
+        </aside>
+      </div>
+    </section>
+
     <section class="section" id="sec-notes">
       <div class="page-head">
         <div class="ph-left"><div class="ph-ico c-purple"><svg class="ico"><use href="#i-doc"/></svg></div>
@@ -4512,6 +4535,15 @@ function renderChessPage(){
   document.getElementById('cp-list').innerHTML=chessGeneralRow(false)+collRows('chess',pg.id);
 }
 function saveChess(){const v=richVal('chess-doc');if(v===(S.chessNotes||'')||(!hasContent(v)&&!S.chessNotes))return;S.chessNotes=hasContent(v)?v:'';save();}
+/* ============ MEDICINE ============ */
+function saveMed(){const v=richVal('med-doc');if(v===(S.medNotes||'')||(!hasContent(v)&&!S.medNotes))return;S.medNotes=hasContent(v)?v:'';save();}
+function renderMed(){
+  const el=document.getElementById('med-doc');if(!el)return;
+  if(!document.getElementById('med-doc-bar').children.length)richBar('med-doc-bar','med-doc');
+  if(document.activeElement!==el)el.innerHTML=richHTML(S.medNotes||'');
+  buildTOC('med-doc','med-toc');
+  document.getElementById('med-sub').textContent=wordsLabel(wordCount(S.medNotes||''));
+}
 function renderChess(){
   const el=document.getElementById('chess-doc');if(!el)return;
   if(!document.getElementById('chess-doc-bar').children.length)richBar('chess-doc-bar','chess-doc');
@@ -4621,7 +4653,7 @@ function docTouch(fieldId){docStatus(fieldId,'Editing…');clearTimeout(docTimer
 function docFlush(fieldId){
   const pending=!!docTimers[fieldId];clearTimeout(docTimers[fieldId]);delete docTimers[fieldId];
   if(fieldId==='bk-ctx')saveBookContext(richVal('bk-ctx'));
-  else if(fieldId==='bp-doc')saveBjjDoc();else if(fieldId==='cp-doc')saveChessDoc();else if(fieldId==='chess-doc')saveChess();
+  else if(fieldId==='bp-doc')saveBjjDoc();else if(fieldId==='cp-doc')saveChessDoc();else if(fieldId==='chess-doc')saveChess();else if(fieldId==='med-doc')saveMed();
   else if(fieldId==='gsn-doc')saveGsNote();else if(fieldId==='gsn-crit')saveGsCrit();else if(fieldId==='gsn-psy')saveGsPsy();else if(fieldId==='gsn-fin')saveGsFin();
   else if(fieldId==='gse-doc')saveGsEssay();else if(fieldId==='gse-fb')saveGsEssayFb();else if(fieldId==='gse-plan')saveGsEssayPlan();
   else saveBibleDoc(fieldId);
@@ -5391,7 +5423,7 @@ function renderToday(){
 }
 
 /* ============ SHARED RENDER ============ */
-function renderAll(){renderWeek();renderOverdue();renderTasks();renderUni();renderPatientLogs();renderBjjLogs();renderBjjPoints();renderEscapes();renderBjjHub();renderBibleNotes();renderBookPage();renderTopicPage();renderSubPage();renderBjjPage();renderOmfs();renderRefs();renderGamsat();renderNotes();renderMail();renderChess();renderChessHub();renderChessPage();renderGym();renderGymHub();renderDiet();renderHobbies();renderRecurring();renderForecast();renderBuyList();renderToday();
+function renderAll(){renderWeek();renderOverdue();renderTasks();renderUni();renderPatientLogs();renderBjjLogs();renderBjjPoints();renderEscapes();renderBjjHub();renderBibleNotes();renderBookPage();renderTopicPage();renderSubPage();renderBjjPage();renderOmfs();renderRefs();renderGamsat();renderNotes();renderMail();renderChess();renderMed();renderChessHub();renderChessPage();renderGym();renderGymHub();renderDiet();renderHobbies();renderRecurring();renderForecast();renderBuyList();renderToday();
   if(document.getElementById('sec-calendar').classList.contains('active'))renderCal();
   const sv=localStorage.getItem(KEY+'_saved');
   document.getElementById('last-saved').textContent=sv?'Last saved: '+new Date(sv).toLocaleString():'';

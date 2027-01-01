@@ -1,5 +1,5 @@
 // Simple offline-first service worker for the Dashboard PWA
-const CACHE = 'dashboard-v59';
+const CACHE = 'dashboard-v60';
 const ASSETS = [
   './',
   './index.html',
